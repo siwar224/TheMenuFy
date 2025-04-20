@@ -11,9 +11,17 @@ const userSchema = new mongoose.Schema({
     trim: true,
     lowercase: true,
   },
-  password: { type: String, required: true, minlength: 6 },
+  password: { 
+    type: String,
+    minlength: 6, 
+    required: function() { 
+      return !this.facebookId; 
+    }
+  },
+  
   createdAt: { type: Date, default: Date.now },
   googleId: { type: String, unique: true, sparse: true },
+  facebookId: { type: String, unique: true },
   role: {
     type: String,
     enum: ["superadmin", "admin", "user"],

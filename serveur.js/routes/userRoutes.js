@@ -8,7 +8,7 @@ const {
   toggle2FA,
 } = require("../controllers/userController");
 const { protect } = require("../middleware/authMiddleware");
-const { googleAuth,requestPasswordReset,resetPassword,setup2FA,verify2FA } = require("../controllers/authController");
+const { googleAuth,  facebookAuth,  requestPasswordReset,resetPassword,setup2FA,verify2FA } = require("../controllers/authController");
 const { verifyRole } = require("../middleware/authMiddleware");
 const nodemailer = require("nodemailer");
 const router = express.Router();
@@ -42,6 +42,7 @@ router.get("/superadmin-dashboard", protect, verifyRole(["superadmin"]), (req, r
 });
 router.post("/request-reset", requestPasswordReset);
 router.post("/reset", resetPassword);
+router.post('/facebook', facebookAuth);
 
 
 module.exports = router;

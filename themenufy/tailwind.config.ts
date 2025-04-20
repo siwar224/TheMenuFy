@@ -1,9 +1,14 @@
 import type { Config } from "tailwindcss";
+import lineClamp from '@tailwindcss/line-clamp'
 
 export default {
-  content: ["./app/**/*.{js,jsx,ts,tsx}"],
+  content: ["./src/**/*.{html,js,jsx,ts,tsx}"],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        customSalmon: '#FA8072', 
+      },
+    },
   },
-  plugins: [],
+  plugins: [lineClamp],
 } satisfies Config;

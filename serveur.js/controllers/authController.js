@@ -8,6 +8,54 @@ const speakeasy = require("speakeasy");
 const QRCode = require("qrcode");
 const verificationCodes = {}; // Store codes temporarily (use DB for production)
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+const axios = require('axios');
+
+
+const facebookAuth = async (req, res) => {
+  try {
+    console.log('🔵 Requête reçue :', req.body);
+
+    const { access_token } = req.body;
+
+    if (!access_token) {
+      console.warn('❌ Token manquant dans la requête.');
+      return res.status(400).json({ message: 'Missing access_token in request body' });
+    }
+
+    // Appel à l'API Graph de Facebook pour récupérer les infos utilisateur
+    const fbResponse = await axios.get(
+      `https://graph.facebook.com/me?access_token=${access_token}&fields=id,name,email,picture`
+    );
+
+    const { id, name, email, picture } = fbResponse.data;
+    console.log('✅ Données Facebook :', { id, name, email, picture });
+
+    // Recherche ou création de l'utilisateur
+    let user = await User.findOne({ facebookId: id });
+    if (!user) {
+      console.log('🆕 Création d’un nouvel utilisateur Facebook...');
+      user = new User({
+        name,
+        email,
+        facebookId: id,
+        profilePicture: picture?.data?.url,
+      });
+      await user.save();
+    } else {
+      console.log('👤 Utilisateur Facebook déjà existant trouvé.');
+    }
+
+    // Création du token JWT
+    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
+      expiresIn: '7d',
+    });
+
+    return res.status(200).json({ token, user });
+  } catch (error) {
+    console.error('🔥 Erreur pendant FacebookAuth:', error?.response?.data || error.message);
+    return res.status(500).json({ message: 'Failed to authenticate with Facebook', error: error.message });
+  }
+};
 
 const googleAuth = async (req, res) => {
   try {
@@ -182,5 +230,5 @@ verify2FA = async (req, res) => {
 
 
 
-module.exports = { googleAuth, requestPasswordReset, resetPassword ,setup2FA,verify2FA};
+module.exports = { googleAuth, facebookAuth,requestPasswordReset, resetPassword ,setup2FA,verify2FA};
 
