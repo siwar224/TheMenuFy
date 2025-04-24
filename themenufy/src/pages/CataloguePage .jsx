@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import BlurContainer from "../components/blurContainer";
+import PageLayout from "../components/PageLayout";
 import { MapPin, Users, Euro } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -66,7 +66,6 @@ const CataloguePage = () => {
     country: "all",
     userType: "all",
   });
-
   const [selectedCategory, setSelectedCategory] = useState("All");
 
   const filteredRestaurants = restaurants.filter((restaurant) => {
@@ -78,23 +77,10 @@ const CataloguePage = () => {
   });
 
   return (
-    <div className="relative min-h-screen py-20 px-6 lg:px-16">
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{
-          backgroundImage: "url('/bg.jpg')",
-          boxShadow: "inset 0 0 0 2000px rgba(0,0,0,0.4)",
-        }}
-      />
-      <div className="relative z-10 max-w-7xl mx-auto">
-        <BlurContainer className="p-6 rounded-2xl">
-          <h1 className="text-5xl font-light text-white mb-12 text-center font-poppins tracking-tight leading-relaxed">
-            Explorez nos restaurants du monde entier !
-          </h1>
-
-          <div className="flex flex-col lg:flex-row gap-8">
-            {/* Filtres en sidebar */}
-            <motion.div
+    <PageLayout title="Explorez nos restaurants du monde entier !">
+      <div className="flex flex-col lg:flex-row gap-8">
+        {/* Sidebar filters */}
+<motion.div
               className="lg:w-1/4 w-full space-y-6 text-white"
               initial={{ opacity: 0, x: -30 }}
               animate={{ opacity: 1, x: 0 }}
@@ -174,32 +160,29 @@ const CataloguePage = () => {
               </div>
             </motion.div>
 
-            {/* Liste des restaurants */}
-            <div className="lg:w-3/4 w-full grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
-              {filteredRestaurants.map((restaurant) => (
-                <div
-                  key={restaurant.id}
-                  className="bg-black/20 backdrop-blur-md p-6 rounded-xl text-white hover:bg-black/30 transition-all flex flex-col justify-between h-[450px]"
-                >
-                  <img
-                    src={restaurant.image}
-                    alt={restaurant.name}
-                    className="rounded-lg mb-4 w-full h-40 object-cover"
-                  />
-                  <div className="flex-1 flex flex-col justify-between">
-                    <div>
-                      <h3 className="text-xl font-semibold">{restaurant.name}</h3>
-                      <p className="text-sm mt-2 line-clamp-3">{restaurant.description}</p>
-                    </div>
-                  </div>
-                 
+        {/* List of restaurants */}
+        <div className="lg:w-3/4 w-full grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
+          {filteredRestaurants.map((restaurant) => (
+            <div
+              key={restaurant.id}
+              className="bg-black/20 backdrop-blur-md p-6 rounded-xl text-white hover:bg-black/30 transition-all flex flex-col justify-between h-[450px]"
+            >
+              <img
+                src={restaurant.image}
+                alt={restaurant.name}
+                className="rounded-lg mb-4 w-full h-40 object-cover"
+              />
+              <div className="flex-1 flex flex-col justify-between">
+                <div>
+                  <h3 className="text-xl font-semibold">{restaurant.name}</h3>
+                  <p className="text-sm mt-2 line-clamp-3">{restaurant.description}</p>
                 </div>
-              ))}
+              </div>
             </div>
-          </div>
-        </BlurContainer>
+          ))}
+        </div>
       </div>
-    </div>
+    </PageLayout>
   );
 };
 
