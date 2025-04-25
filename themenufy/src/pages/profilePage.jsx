@@ -1,15 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { User, Mail, Lock, Edit3, Camera } from "lucide-react"; // Icônes
-import Button from "../components/button"; // Bouton stylisé
-import Footer from "../components/footer"; // Footer
+import { MapPin, User, Calendar } from "lucide-react";
+import PageLayout from "../components/PageLayout";
 
 const Profile = () => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [editable, setEditable] = useState(false); // Toggle for edit mode
-  const [profilePic, setProfilePic] = useState(null);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -17,16 +13,13 @@ const Profile = () => {
         const token = localStorage.getItem("token");
         if (!token) throw new Error("No authentication token found!");
 
-        const response = await fetch(
-          "http://localhost:5000/api/users/profile",
-          {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
-            },
-          }
-        );
+        const response = await fetch("http://localhost:5000/api/users/profile", {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
 
         if (!response.ok) throw new Error("Failed to fetch profile data");
 
@@ -42,137 +35,79 @@ const Profile = () => {
     fetchProfile();
   }, []);
 
-  const handleEditToggle = () => {
-    setEditable(!editable);
-  };
-  const handleFileChange = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-  
-    // Vérifier si l'image est de type valide (jpeg, png, webp)
-    if (!file.type.match("image/jpeg") && !file.type.match("image/png") && !file.type.match("image/webp")) {
-      setError("Seuls les formats JPEG, PNG et WebP sont autorisés.");
-      return;
-    }
-  
-    // Convertir l’image en Base64
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onloadend = async () => {
-      const base64Image = reader.result;
-  
-      try {
-        const response = await fetch("http://localhost:5000/api/users/profile", {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-          body: JSON.stringify({ profilePic: base64Image }), // Envoie en JSON
-        });
-  
-        if (response.ok) {
-          const data = await response.json();
-          setFormData((prev) => ({ ...prev, profilePic: data.profilePic }));
-        } else {
-          setError("Erreur lors de l'upload de l'image.");
-        }
-      } catch (err) {
-        setError("Problème serveur, réessayez plus tard.");
-      }
-    };
-  };
-  
-  
-
-  if (loading) return <p>Loading profile...</p>;
-  if (error) return <p style={{ color: "red" }}>{error}</p>;
+  if (loading) return <p className="text-center">Chargement du profil...</p>;
+  if (error) return <p className="text-center text-red-500">{error}</p>;
 
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* Background Image */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat -z-10"
-        style={{
-          backgroundImage: "url('/Profile.jpg')",
-          boxShadow: "inset 0 0 0 2000px rgba(0, 0, 0, 0.3)",
-        }}
-      />
-
-      {/* Main Content */}
-      <main className="flex-grow flex items-center justify-center py-12 px-6">
-        <div className="w-full max-w-2xl px-6 py-8 rounded-2xl bg-white/20 backdrop-blur-lg text-white">
-          <div className="flex flex-col items-center space-y-6">
-            {/* Profile Picture */}
-            <div className="relative">
-              <div className="w-32 h-32 rounded-full bg-gray-300 flex items-center justify-center">
-                <User size={50} className="text-gray-700" />
-              </div>
-              <button
-                className="absolute bottom-0 right-0 p-2 bg-yellow-500 rounded-full text-white hover:bg-yellow-600 transition-all"
-                onClick={handleEditToggle}
-              >
-                <Camera size={20} />
-                <img 
-  src={user.profilePic || "/default-profile.jpg"} 
-  alt="Profile" 
-  className="w-32 h-32 rounded-full object-cover" 
-/>
-
-              </button>
-            </div>
-
-            {/* Name */}
-            <h1 className="text-3xl font-bold">
-              {user.firstName} {user.lastName}
-            </h1>
-
-            {/* Profile Info */}
-            <div className="space-y-6 w-full">
-              <div className="flex items-center space-x-3 bg-white/10 p-4 rounded-lg">
-                <Mail className="text-yellow-500" size={20} />
-                {editable ? (
-                  <input
-                    type="email"
-                    defaultValue={user.email}
-                    className="bg-transparent text-white border-none focus:ring-2 focus:ring-yellow-500"
-                  />
-                ) : (
-                  <p>{user.email}</p>
-                )}
-              </div>
-
-              <div className="flex items-center space-x-3 bg-white/10 p-4 rounded-lg">
-                <Lock className="text-yellow-500" size={20} />
-                {editable ? (
-                  <input
-                    type="password"
-                    defaultValue={user.password}
-                    className="bg-transparent text-white border-none focus:ring-2 focus:ring-yellow-500"
-                  />
-                ) : (
-                  <p>********</p> // Mask password by default
-                )}
-              </div>
-
-              {/* Add more fields like age, etc. */}
-              <div className="flex items-center space-x-3 bg-white/10 p-4 rounded-lg">
-                <span className="text-yellow-500">Age:</span>
-                <p>{user.age}</p>
-              </div>
-            </div>
-
-            {/* Edit Button */}
-            <Link to="/EditProfile">
-              <Button className="bg-transparent hover:bg-yellow-500 text-yellow-500 hover:text-white border-2 border-yellow-500 font-semibold py-3 px-6 rounded-full transition-all duration-300 flex items-center space-x-2">
-                <Edit3 size={18} />
-                <span>Edit Profile</span>
-              </Button>
-            </Link>
+    <PageLayout>
+      <div className="flex flex-col items-center">
+        {/* Cover Photo */}
+        <div className="relative w-full h-60 bg-gray-300">
+          <img
+            src="/static/cover-demo.jpg"
+            alt="cover"
+            className="w-full h-full object-cover"
+          />
+          {/* Profile Picture */}
+          <div className="absolute -bottom-16 left-1/2 transform -translate-x-1/2">
+            <img
+              src={user.profilePic || "/default-profile.jpg"}
+              alt="Profile"
+              className="w-32 h-32 rounded-full border-4 border-white object-cover"
+            />
           </div>
         </div>
-      </main>
-    </div>
+
+        {/* Main Profile Content */}
+        <div className="mt-20 w-full max-w-4xl px-4">
+          <div className="text-center space-y-2">
+            <h1 className="text-3xl font-bold text-gray-900">
+              {user.firstName} {user.lastName}
+            </h1>
+            <p className="text-gray-600">Développeur Web | Passionné de Tech & Jeux</p>
+            <p className="text-gray-500">Âge : {user.age}</p>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-center text-gray-700">
+            <div className="flex items-center justify-center gap-2 bg-gray-100 p-4 rounded-xl">
+              <MapPin className="text-yellow-500" />
+              <span>Tunis, Tunisie</span>
+            </div>
+            <div className="flex items-center justify-center gap-2 bg-gray-100 p-4 rounded-xl">
+              <User className="text-yellow-500" />
+              <span>Étudiant à Esprit</span>
+            </div>
+            <div className="flex items-center justify-center gap-2 bg-gray-100 p-4 rounded-xl">
+              <Calendar className="text-yellow-500" />
+              <span>Membre depuis 2024</span>
+            </div>
+          </div>
+
+          {/* Static Posts */}
+          <div className="mt-10 space-y-6">
+            <h2 className="text-2xl font-bold text-gray-800">Publications</h2>
+            <div className="bg-white shadow p-4 rounded-lg">
+              <p className="text-gray-800">
+                🎉 Super fier de partager le premier prototype de mon app TheMenuFy, un outil de gestion de menus pour restaurants ! 🍽️
+              </p>
+              <span className="text-sm text-gray-500 block mt-2">Publié le 20 avril 2025</span>
+            </div>
+            <div className="bg-white shadow p-4 rounded-lg">
+              <p className="text-gray-800">
+                🚀 J'ai intégré une analyse de sentiment sur les avis clients. Très utile pour améliorer l'expérience utilisateur !
+              </p>
+              <span className="text-sm text-gray-500 block mt-2">Publié le 15 avril 2025</span>
+            </div>
+            <div className="bg-white shadow p-4 rounded-lg">
+              <p className="text-gray-800">
+                📸 Un petit break à Sidi Bou Said pour me ressourcer. Toujours magique ! 🌊
+              </p>
+              <span className="text-sm text-gray-500 block mt-2">Publié le 12 avril 2025</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </PageLayout>
   );
 };
 

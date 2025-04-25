@@ -53,6 +53,7 @@ const App = () => {
   <Route path="/RestaurantPage" element={<RestaurantPage />} />
   <Route path="/CartPage" element={<CartPage />} />
   <Route path="/reviews" element={<ReviewsPage />} />
+  <Route path="/test" element={<Test />} />
 
   {/* Protected Routes - Only accessible when logged in */}
   <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
@@ -60,7 +61,6 @@ const App = () => {
   <Route path="/editProfile" element={<ProtectedRoute><EditProfile /></ProtectedRoute>} />
   <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
   <Route path="/code" element={<ProtectedRoute><VerifyCode /></ProtectedRoute>} />
-  <Route path="/test" element={<ProtectedRoute><Test /></ProtectedRoute>} />
   <Route path="/contact" element={<ProtectedRoute><ContactPage /></ProtectedRoute>} />
   <Route path="/services" element={<ProtectedRoute><ServicesPage /></ProtectedRoute>} />
   <Route path="/aboutus" element={<ProtectedRoute><AboutUs /></ProtectedRoute>} />
