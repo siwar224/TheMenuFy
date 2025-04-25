@@ -9,7 +9,7 @@ const Footer = () => {
   }
   
   return (
-    <footer className="w-full text-white backdrop-blur-lg bg-black/30 text-center py-6">
+    <footer className="w-full text-white bg-transparent text-center py-6">
       <div className="space-y-4">
         <p className="text-sm">© {currentYear} TheMenuFy. All rights reserved.</p>
         <div className="space-x-6">
