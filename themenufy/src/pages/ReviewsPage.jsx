@@ -4,6 +4,9 @@ import BlurContainer from "../components/blurContainer";
 import Button from "../components/button";
 import toast, { Toaster } from 'react-hot-toast';
 import axios from 'axios';
+import revback from '../assets/revback.jpg'; 
+
+
 
 const ReviewsPage = () => {
   const [allreviews, setAllReviews] = useState([]);
@@ -261,12 +264,14 @@ const ReviewsPage = () => {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col items-center py-10 px-4 sm:px-6 lg:px-16 bg-cover bg-center"
-      style={{ backgroundImage: "url('/bg.jpg')" }}>
-      
+    <div
+  className="relative min-h-screen flex flex-col items-center py-10 px-4 sm:px-6 lg:px-16 bg-cover bg-center overflow-hidden"
+  style={{ backgroundImage: `url(${revback})` }}
+  >
       <Toaster position="top-right" />
-      <div className="absolute inset-0 bg-black bg-opacity-50"></div>
-
+  
+    
+      {/* contenu par-dessus */}
       <div className="relative z-10 w-full max-w-4xl text-center">
         <h1 className="text-3xl md:text-5xl font-bold text-white mb-8 pt-24">
           Avis des Clients
