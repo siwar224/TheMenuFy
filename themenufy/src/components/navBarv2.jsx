@@ -1,6 +1,6 @@
-import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Search, User, Menu, X } from "lucide-react"; // Ajout de l'icône Hamburger
+import React, { useState, useEffect } from "react";
 
 const NavbarV2 = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -11,11 +11,24 @@ const NavbarV2 = () => {
     localStorage.removeItem("role");  // Remove role
     navigate("/login"); // Redirect to login page
   };
-  
+  const [isScrolled, setIsScrolled] = useState(false);
+
+useEffect(() => {
+  const handleScroll = () => {
+    setIsScrolled(window.scrollY > 10); // Adjust threshold if needed
+  };
+
+  window.addEventListener("scroll", handleScroll);
+  return () => window.removeEventListener("scroll", handleScroll);
+}, []);
+
   
 
   return (
-    <nav className="fixed top-0 left-0 w-full px-6 md:px-12 py-4 flex items-center justify-between bg-transparent z-50  text-lg md:text-xl">
+    <nav className={`fixed top-0 left-0 w-full px-6 md:px-12 py-4 flex items-center justify-between z-50 text-lg md:text-xl transition-all duration-300 ${
+      isScrolled ? "backdrop-blur-md bg-black/50 shadow-md" : "bg-transparent"
+    }`}>
+    
       {/* Logo Section */}
               <div className="flex items-center space-x-4">
                 <Link to="/" className="flex items-center space-x-2">

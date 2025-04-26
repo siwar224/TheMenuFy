@@ -70,6 +70,7 @@ passport.deserializeUser((user, done) => {
 
 // Routes
 app.use("/api/users", userRoutes);
+app.use("/api/upload", require("./routes/upload"));
 
 // Google Auth Routes
 app.get("/auth/google", passport.authenticate("google", { scope: ["profile", "email"] }));
