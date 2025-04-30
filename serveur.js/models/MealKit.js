@@ -30,7 +30,8 @@ const mealKitSchema = new mongoose.Schema({
 positiveReviewCount: { type: Number, default: 0 },
 negativeReviewCount: { type: Number, default: 0 },
 neutralReviewCount: { type: Number, default: 0 },
-creator: { type: String}
+createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+
 },
 
 

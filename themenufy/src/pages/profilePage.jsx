@@ -11,7 +11,48 @@ const Profile = () => {
   const [bioText, setBioText] = useState("");
   const [userMealKits, setUserMealKits] = useState([]);
   const [mealsLoading, setMealsLoading] = useState(true);
+  const [mealKits, setMealKits] = useState([]);
 
+  const decodeJWT = (token) => {
+    const base64Url = token.split('.')[1]; // Get the payload part (second part of the JWT)
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/'); // Replace URL-safe base64 characters
+    const decodedData = JSON.parse(atob(base64)); // Decode base64 to JSON
+    return decodedData;
+  };
+  useEffect(() => {
+    const fetchMealKits = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        if (token) {
+          const decoded = decodeJWT(token);
+          console.log(decoded);  // You can now access the payload fields
+        }
+
+        const decoded = decodeJWT(token);
+        const userId = decoded.userId || decoded.id || decoded._id; // depending on your backend
+        if (!userId) {
+          setError('ID utilisateur introuvable dans le token.');
+          setMealsLoading(false);
+          return;
+        }
+
+        const response = await fetch(`http://localhost:5000/api/mealkits/user/${userId}`);
+        if (!response.ok) {
+          throw new Error('Erreur lors du chargement des kits repas.');
+        }
+
+        const data = await response.json();
+        setUserMealKits(data);
+      } catch (err) {
+        console.error(err);
+        setError('Erreur de chargement : ' + err.message);
+      } finally {
+        setMealsLoading(false);
+      }
+    };
+
+    fetchMealKits();
+  }, []);
   
   const fetchProfile = async () => {
     try {
@@ -38,31 +79,22 @@ const Profile = () => {
     }
   };
 
-  const fetchUserMealKits = async () => {
-    try {
+  useEffect(() => {
+    const fetchMealKits = async () => {
       const token = localStorage.getItem("token");
-      if (!token) return;
-
-      const response = await axios.get(
-        "http://localhost:5000/api/mealKits/user",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      setUserMealKits(response.data);
-    } catch (error) {
-      console.error("Error fetching user meal kits:", error);
-    } finally {
-      setMealsLoading(false);
-    }
-  };
+      const res = await fetch(`http://localhost:5000/api/mealkits/user/${user._id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      setMealKits(data);
+    };
+  
+    if (user) fetchMealKits();
+  }, [user]);
+  
 
   useEffect(() => {
     fetchProfile();
-    fetchUserMealKits();
   }, []);
 
   const handleImageChange = async (e, type) => {
@@ -276,45 +308,43 @@ const Profile = () => {
             </div>
             {/* Publications Section - 2/3 width on larger screens */}
             <div className="w-full md:w-2/3 space-y-6">
-            <h2 className="text-2xl font-bold text-white">Mes Kits Repas</h2>
-            
-            {mealsLoading ? (
-              <p className="text-white">Chargement des kits repas...</p>
-            ) : userMealKits.length === 0 ? (
-              <p className="text-white">Aucun kit repas créé pour le moment.</p>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {userMealKits.map((mealKit) => (
-                  <div 
-                    key={mealKit._id} 
-                    className="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow"
-                  >
-                    {mealKit.image && (
-                      <img 
-                        src={mealKit.image} 
-                        alt={mealKit.name} 
-                        className="w-full h-48 object-cover"
-                      />
-                    )}
-                    <div className="p-4">
-                      <h3 className="font-bold text-lg text-gray-800">{mealKit.name}</h3>
-                      <p className="text-gray-600 mt-2 line-clamp-2">
-                        {mealKit.description}
-                      </p>
-                      <div className="mt-3 flex justify-between items-center">
-                        <span className="font-bold text-red-500">
-                          {mealKit.price} €
-                        </span>
-                        <span className="text-sm text-gray-500">
-                          {new Date(mealKit.createdAt).toLocaleDateString()}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+      <h2 className="text-2xl font-bold text-white">Mes Kits Repas</h2>
+
+      {mealsLoading ? (
+        <p className="text-white">Chargement des kits repas...</p>
+      ) : error ? (
+        <p className="text-red-400">{error}</p>
+      ) : userMealKits.length === 0 ? (
+        <p className="text-white">Aucun kit repas créé pour le moment.</p>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {userMealKits.map((mealKit) => (
+            <div
+              key={mealKit._id}
+              className="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow"
+            >
+              {mealKit.image && (
+                <img
+                  src={mealKit.image}
+                  alt={mealKit.name}
+                  className="w-full h-48 object-cover"
+                />
+              )}
+              <div className="p-4">
+                <h3 className="font-bold text-lg text-gray-800">{mealKit.name}</h3>
+                <p className="text-gray-600 mt-2 line-clamp-2">{mealKit.description}</p>
+                <div className="mt-3 flex justify-between items-center">
+                  <span className="font-bold text-red-500">{mealKit.price} €</span>
+                  <span className="text-sm text-gray-500">
+                    {new Date(mealKit.createdAt).toLocaleDateString()}
+                  </span>
+                </div>
               </div>
-            )}
-          </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
 
 
             

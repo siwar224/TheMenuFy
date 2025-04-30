@@ -3,6 +3,18 @@ const MealKit = require('../models/MealKit'); // Assurez-vous que le chemin est 
 // Créer un kit repas
 // Créer un kit repas avec `new` et `save`
 const Ingredient = require('../models/Ingredient'); 
+const User = require("../models/User");
+
+
+exports.getMealKitsByUser = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const mealKits = await MealKit.find({ createdBy: userId }); // Match user ObjectId
+    res.json(mealKits);
+  } catch (error) {
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+};
 
 exports.createMealKit = async (req, res) => {
   try {
@@ -43,9 +55,13 @@ exports.createMealKit = async (req, res) => {
     mealKitData.ingredients = mealKitIngredients;
     mealKitData.baseServings = baseServings || 2; // Valeur par défaut si nécessaire
 
+    mealKitData.createdBy = req.user.id;
     // Créer le meal kit
     const mealKit = new MealKit(mealKitData);
-    await mealKit.save();
+    await mealKit.save();   
+    await User.findByIdAndUpdate(mealKit.createdBy, {
+      $push: { mealKits: mealKit._id }
+    });
 
     res.status(201).json(mealKit);
 
@@ -54,7 +70,16 @@ exports.createMealKit = async (req, res) => {
     res.status(400).json({ message: error.message });
   }
 };
-
+exports.getUserMealKits = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const kits = await MealKit.find({ createdBy: userId }).populate("ingredients.ingredient");
+    res.status(200).json(kits);
+  } catch (error) {
+    console.error("Error getting user's meal kits:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
 
 
 exports.getMealKit = async (req, res) => {

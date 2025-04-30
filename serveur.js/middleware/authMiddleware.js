@@ -9,7 +9,8 @@ exports.protect = (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded;
+    req.user = { id: decoded.id, role: decoded.role, email: decoded.email };
+
     console.log("Decoded User:", req.user);  // Debugging line
     next();
   } catch (error) {

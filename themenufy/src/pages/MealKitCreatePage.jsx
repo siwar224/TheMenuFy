@@ -188,28 +188,42 @@ const MealKitCreatePage = () => {
     };
 
     const handleSubmit = async (e) => {
-        e.preventDefault();
-        setLoading(true);
+      e.preventDefault();
+      setLoading(true);
     
-        try {
-            const response = await axios.post('http://localhost:5000/api/mealKits', {
-                ...mealKitData,
-                ingredients: selectedIngredients.map(ingredient => ({
-                    ingredient: ingredient.ingredient._id, // ✅ Seulement l’ID
-                    quantity: Number(ingredient.quantity),
-                    unit: ingredient.unit
-                }))
-            });
+      try {
+        const token = localStorage.getItem("token"); // 👈 Get token from localStorage
     
-            alert('Kit repas créé avec succès');
-            console.log(response.data);
-        } catch (error) {
-            console.error('Erreur lors de la création du kit repas :', error.response ? error.response.data : error);
-            alert('Erreur lors de la création du kit repas');
-        } finally {
-            setLoading(false);
-        }
+        const response = await axios.post(
+          'http://localhost:5000/api/mealKits',
+          {
+            ...mealKitData,
+            ingredients: selectedIngredients.map((ingredient) => ({
+              ingredient: ingredient.ingredient._id,
+              quantity: Number(ingredient.quantity),
+              unit: ingredient.unit,
+            })),
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`, // 👈 Add token to headers
+            },
+          }
+        );
+    
+        alert("Kit repas créé avec succès");
+        console.log(response.data);
+      } catch (error) {
+        console.error(
+          "Erreur lors de la création du kit repas :",
+          error.response ? error.response.data : error
+        );
+        alert("Erreur lors de la création du kit repas");
+      } finally {
+        setLoading(false);
+      }
     };
+    
     
     const filteredIngredients = ingredients.filter(ingredient =>
         ingredient.name.toLowerCase().includes(searchQuery.toLowerCase())
