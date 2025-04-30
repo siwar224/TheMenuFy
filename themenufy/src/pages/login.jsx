@@ -64,7 +64,7 @@ function Login() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-white/10 text-white border border-gray-300/30 placeholder-gray-400 focus:ring-yellow-500 focus:border-yellow-500"
+              className="w-full px-3 py-2 rounded-lg bg-white/10 text-white border border-gray-300/30 placeholder-gray-100 focus:ring-yellow-500 focus:border-yellow-500"
               placeholder="Enter your email"
               required
             />
@@ -75,7 +75,7 @@ function Login() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-white/10 text-white border border-gray-300/30 placeholder-gray-400 focus:ring-yellow-500 focus:border-yellow-500"
+              className="w-full px-3 py-2 rounded-lg bg-white/10 text-white border border-gray-300/30 placeholder-gray-100 focus:ring-yellow-500 focus:border-yellow-500"
               placeholder="Enter your password"
               required
             />
@@ -87,7 +87,7 @@ function Login() {
                 type="text"
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-white/10 text-white border border-gray-300/30 placeholder-gray-400 focus:ring-yellow-500 focus:border-yellow-500"
+                className="w-full px-3 py-2 rounded-lg bg-white/10 text-white border border-gray-300/30 placeholder-gray-100 focus:ring-yellow-500 focus:border-yellow-500"
                 placeholder="Enter your 2FA code"
                 required
               />
@@ -100,7 +100,6 @@ function Login() {
             <a href="/ResetPasswordEmail" className="text-yellow-500 hover:text-yellow-400">Forgot password?</a>
           </div>
           <Button
-  style={{ backgroundColor: '#FA8072' }}
   className="w-full text-white font-semibold py-2 rounded-lg hover:bg-customSalmon/80 transition"
   type="submit"
 >

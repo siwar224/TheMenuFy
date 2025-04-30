@@ -8,7 +8,6 @@ import EditProfile from "./pages/editProfile";
 import Settings from "./pages/settingPage";
 import NavbarV1 from "./components/navBarV1";
 import NavbarV2 from "./components/navBarv2";
-import Footer from "./components/footer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import VerifyCode from "./pages/VerifyCode";
 import Test from "./pages/test";
@@ -25,20 +24,19 @@ import RestaurantPage from "./pages/RestaurantPage";
 import CartPage from "./pages/CartPage";
 import ResetPassword from "./pages/resetPassword";
 import ReviewsPage from "./pages/ReviewsPage";
+import MealKitReviewsPage from "./pages/MealKitReviewsPage";
+import MealKitsPage from "./pages/MealKitsPage";
+import MealKitCreatePage from'./pages/MealKitCreatePage';
+import MealKitDetailsPage from "./pages/MealKitDetailsPage"
 const App = () => {
   const location = useLocation(); // Get the current route
-
+  // Pages where we don't want to show the footer
+  const noFooterPages = ["/login", "/register", "/reset", "/resetPasswordEmail"];
+  const showFooter = !noFooterPages.includes(location.pathname);
   return (
-      <div className="relative min-h-screen flex flex-col bg-cover bg-center bg-no-repeat"
-        style={{
-          backgroundImage: "url('/bg.jpg')",
-          boxShadow: "inset 0 0 0 2000px rgba(0, 0, 0, 0.5)",
-        }}
-      >
-        {/* Navbar visible sauf sur Login et Register */}
+        <main className="flex-grow flex flex-col">
+                  {/* Navbar visible sauf sur Login et Register */}
         {localStorage.getItem("token") ? <NavbarV2 /> : <NavbarV1 />}
-
-
         {/* Routes */}
         <Routes>
   {/* Public Routes */}
@@ -54,6 +52,10 @@ const App = () => {
   <Route path="/CartPage" element={<CartPage />} />
   <Route path="/reviews" element={<ReviewsPage />} />
   <Route path="/test" element={<Test />} />
+  <Route path="/MealKitReviewsPage" element={<MealKitReviewsPage />} />
+  <Route path="/kits-repas" element={<MealKitsPage />} />
+  <Route path="/create-kits" element={<MealKitCreatePage />} />
+  <Route path="/meal-kit/:id" element={<MealKitDetailsPage />} />
 
   {/* Protected Routes - Only accessible when logged in */}
   <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
@@ -71,9 +73,8 @@ const App = () => {
   <Route path="/admin" element={<ProtectedRoute>{/* <AdminDashboard /> */}</ProtectedRoute>} />
 </Routes>
         {/* Footer */}
-         <Footer />
-      </div>
     
+</main>
   );
 };
 

@@ -1,9 +1,10 @@
 import React from "react";
 import BlurContainer from "./blurContainer";
+import Footer from "./footer"
 
 const PageLayout = ({ children, title }) => {
   return (
-    <div className="relative min-h-screen py-20 px-6 lg:px-16">
+    <div className="relative min-h-[calc(100vh-6rem)] pt-20 py-5 px-6 lg:px-16">
       {/* Background Image with Overlay */}
       <div className="absolute inset-0 bg-[url('/bg.jpg')] bg-cover bg-center bg-no-repeat after:content-[''] after:absolute after:inset-0 after:bg-black/40" />
 
@@ -17,7 +18,9 @@ const PageLayout = ({ children, title }) => {
           )}
           {children}
         </BlurContainer>
+              <Footer />
       </div>
+
     </div>
   );
 };

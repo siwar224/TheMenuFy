@@ -5,7 +5,7 @@ const GoogleAuthButton = () => {
   
   return (
     <a href="http://localhost:5000/auth/google">
-      <div className="w-12 h-12 flex items-center justify-center shadow hover:scale-105 transition cursor-pointer">
+      <div className="bg-transparent border-0 rounded-full p-2 hover:bg-white/10 transition">
         <FcGoogle size={24} />
       </div>
     </a>

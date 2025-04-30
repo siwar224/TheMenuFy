@@ -4,6 +4,7 @@ const bcrypt = require("bcryptjs");
 const userSchema = new mongoose.Schema({
   firstName: { type: String, required: true, trim: true },
   lastName: { type: String, required: true, trim: true },
+  
   email: {
     type: String,
     required: true,
@@ -29,6 +30,15 @@ const userSchema = new mongoose.Schema({
     enum: ["superadmin", "admin", "user"],
     default: "user",
   },
+  // 🍽️ Preferences for Suggestions
+preferences: {
+  favoriteCuisines: [{ type: String }],
+  allergens: [{ type: String }],
+  dislikes: [{ type: String }],
+  healthProfile: { type: String, enum: ["athlete", "diabetic", "allergic", "none"], default: "none" },
+},
+
+
 
   // 📸 Profile Media
   profilePic: { type: String, default: "" }, // Cloudinary URL

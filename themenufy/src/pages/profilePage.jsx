@@ -1,12 +1,18 @@
 import React, { useState, useEffect } from "react";
-import { MapPin, User, Calendar, Camera } from "lucide-react";
+import { MapPin, User, Calendar, Camera, Mail, Phone, Link, Edit } from "lucide-react";
 import PageLayout from "../components/PageLayout";
+import axios from 'axios';
 
 const Profile = () => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [isEditingBio, setIsEditingBio] = useState(false);
+  const [bioText, setBioText] = useState("");
+  const [userMealKits, setUserMealKits] = useState([]);
+  const [mealsLoading, setMealsLoading] = useState(true);
 
+  
   const fetchProfile = async () => {
     try {
       const token = localStorage.getItem("token");
@@ -24,6 +30,7 @@ const Profile = () => {
 
       const data = await response.json();
       setUser(data);
+      setBioText(data.bio || "");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -31,8 +38,31 @@ const Profile = () => {
     }
   };
 
+  const fetchUserMealKits = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) return;
+
+      const response = await axios.get(
+        "http://localhost:5000/api/mealKits/user",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      setUserMealKits(response.data);
+    } catch (error) {
+      console.error("Error fetching user meal kits:", error);
+    } finally {
+      setMealsLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchProfile();
+    fetchUserMealKits();
   }, []);
 
   const handleImageChange = async (e, type) => {
@@ -67,6 +97,26 @@ const Profile = () => {
     }
   };
   
+  const saveBio = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch("http://localhost:5000/api/users/update-bio", {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ bio: bioText }),
+      });
+
+      if (!response.ok) throw new Error("Failed to update bio");
+
+      setIsEditingBio(false);
+      fetchProfile(); // Refresh user data
+    } catch (error) {
+      console.error("Error updating bio:", error.message);
+    }
+  };
 
   if (loading) return <p className="text-center">Chargement du profil...</p>;
   if (error) return <p className="text-center text-red-500">{error}</p>;
@@ -115,51 +165,159 @@ const Profile = () => {
         </div>
 
         {/* Main Profile Content */}
-        <div className="mt-20 w-full max-w-4xl px-4">
+        <div className="mt-20 w-full max-w-6xl px-4">
           <div className="text-center space-y-2">
-            <h1 className="text-3xl font-bold text-gray-900">
+            <h1 className="text-3xl font-bold text-white">
               {user.firstName} {user.lastName}
             </h1>
-            <p className="text-gray-600">Développeur Web | Passionné de Tech & Jeux</p>
-            <p className="text-gray-500">Âge : {user.age || "-"}</p>
+            <p className="text-white">Développeur Web | Passionné de Tech & Jeux</p>
+            <p className="text-white">Âge : {user.age || "-"}</p>
           </div>
 
           <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-center text-gray-700">
             <div className="flex items-center justify-center gap-2 bg-gray-100 p-4 rounded-xl">
-              <MapPin className="text-yellow-500" />
+              <MapPin className="text-red-400" />
               <span>Tunis, Tunisie</span>
             </div>
             <div className="flex items-center justify-center gap-2 bg-gray-100 p-4 rounded-xl">
-              <User className="text-yellow-500" />
+              <User className="text-red-400" />
               <span>Étudiant à Esprit</span>
             </div>
             <div className="flex items-center justify-center gap-2 bg-gray-100 p-4 rounded-xl">
-              <Calendar className="text-yellow-500" />
+              <Calendar className="text-red-400" />
               <span>Membre depuis 2024</span>
             </div>
           </div>
 
-          {/* Static Posts */}
-          <div className="mt-10 space-y-6">
-            <h2 className="text-2xl font-bold text-gray-800">Publications</h2>
-            <div className="bg-white shadow p-4 rounded-lg">
-              <p className="text-gray-800">
-                🎉 Super fier de partager le premier prototype de mon app TheMenuFy, un outil de gestion de menus pour restaurants ! 🍽️
-              </p>
-              <span className="text-sm text-gray-500 block mt-2">Publié le 20 avril 2025</span>
+          {/* Two-column layout for Publications and Bio */}
+          <div className="mt-10 flex flex-col md:flex-row gap-6">
+            {/* Bio and Information Section - 1/3 width on larger screens */}
+            <div className="w-full md:w-1/3 space-y-6">
+              <div className="bg-white shadow p-6 rounded-lg">
+                <div className="flex justify-between items-center mb-4">
+                  <h2 className="text-xl font-bold text-gray-800">À propos de moi</h2>
+                  <button 
+                    onClick={() => setIsEditingBio(!isEditingBio)} 
+                    className="text-blue-500 hover:text-blue-700"
+                  >
+                    <Edit className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {isEditingBio ? (
+                  <div className="space-y-3">
+                    <textarea
+                      className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-300 focus:border-blue-300"
+                      rows="5"
+                      value={bioText}
+                      onChange={(e) => setBioText(e.target.value)}
+                      placeholder="Parlez un peu de vous..."
+                    ></textarea>
+                    <div className="flex justify-end gap-2">
+                      <button 
+                        className="px-3 py-1 bg-gray-200 rounded-md hover:bg-gray-300"
+                        onClick={() => {
+                          setBioText(user.bio || "");
+                          setIsEditingBio(false);
+                        }}
+                      >
+                        Annuler
+                      </button>
+                      <button 
+                        className="px-3 py-1 bg-blue-500 text-white rounded-md hover:bg-blue-600"
+                        onClick={saveBio}
+                      >
+                        Enregistrer
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-gray-700">
+                    {user.bio || "Aucune biographie disponible. Cliquez sur l'icône de modification pour ajouter votre bio."}
+                  </p>
+                )}
+              </div>
+
+              <div className="bg-white shadow p-6 rounded-lg">
+                <h2 className="text-xl font-bold text-gray-800 mb-4">Informations de contact</h2>
+                <ul className="space-y-3">
+                  <li className="flex items-center gap-2 text-gray-700">
+                    <Mail className="w-5 h-5 text-gray-500" />
+                    <span>{user.email}</span>
+                  </li>
+                  <li className="flex items-center gap-2 text-gray-700">
+                    <Phone className="w-5 h-5 text-gray-500" />
+                    <span>{user.phone || "Non renseigné"}</span>
+                  </li>
+                  <li className="flex items-center gap-2 text-gray-700">
+                    <Link className="w-5 h-5 text-gray-500" />
+                    <span>{user.website || "Non renseigné"}</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="bg-white shadow p-6 rounded-lg">
+                <h2 className="text-xl font-bold text-gray-800 mb-4">Mes statistiques</h2>
+                <div className="space-y-2">
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Nombre d'avis</span>
+                    <span className="font-semibold">{user.reviewCount || 0}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Recettes sauvegardées</span>
+                    <span className="font-semibold">{user.savedRecipes?.length || 0}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Repas commandés</span>
+                    <span className="font-semibold">{user.orderCount || 0}</span>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="bg-white shadow p-4 rounded-lg">
-              <p className="text-gray-800">
-                🚀 J'ai intégré une analyse de sentiment sur les avis clients. Très utile pour améliorer l'expérience utilisateur !
-              </p>
-              <span className="text-sm text-gray-500 block mt-2">Publié le 15 avril 2025</span>
-            </div>
-            <div className="bg-white shadow p-4 rounded-lg">
-              <p className="text-gray-800">
-                📸 Un petit break à Sidi Bou Said pour me ressourcer. Toujours magique ! 🌊
-              </p>
-              <span className="text-sm text-gray-500 block mt-2">Publié le 12 avril 2025</span>
-            </div>
+            {/* Publications Section - 2/3 width on larger screens */}
+            <div className="w-full md:w-2/3 space-y-6">
+            <h2 className="text-2xl font-bold text-white">Mes Kits Repas</h2>
+            
+            {mealsLoading ? (
+              <p className="text-white">Chargement des kits repas...</p>
+            ) : userMealKits.length === 0 ? (
+              <p className="text-white">Aucun kit repas créé pour le moment.</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {userMealKits.map((mealKit) => (
+                  <div 
+                    key={mealKit._id} 
+                    className="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow"
+                  >
+                    {mealKit.image && (
+                      <img 
+                        src={mealKit.image} 
+                        alt={mealKit.name} 
+                        className="w-full h-48 object-cover"
+                      />
+                    )}
+                    <div className="p-4">
+                      <h3 className="font-bold text-lg text-gray-800">{mealKit.name}</h3>
+                      <p className="text-gray-600 mt-2 line-clamp-2">
+                        {mealKit.description}
+                      </p>
+                      <div className="mt-3 flex justify-between items-center">
+                        <span className="font-bold text-red-500">
+                          {mealKit.price} €
+                        </span>
+                        <span className="text-sm text-gray-500">
+                          {new Date(mealKit.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+
+            
           </div>
         </div>
       </div>

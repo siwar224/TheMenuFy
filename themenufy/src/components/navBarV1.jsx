@@ -51,7 +51,7 @@ const NavbarV1 = () => {
     <nav className="fixed top-0 left-0 w-full px-6 md:px-12 py-4 flex items-center justify-between bg-transparent z-50  text-lg md:text-xl">
         {/* Logo */}
         <div className="flex items-center space-x-4">
-          <Link to="/" className="flex items-center space-x-2">
+          <Link to="/landingpage" className="flex items-center space-x-2">
             <img src="logo.png" alt="Logo" className="h-8" />
             <h1 className="text-2xl font-bold text-white">TheMenuFy</h1>
           </Link>

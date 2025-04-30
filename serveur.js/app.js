@@ -6,7 +6,13 @@ const passport = require("passport");
 const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const cors = require("cors");
 
+
 const userRoutes = require("./routes/userRoutes");
+const suggestionRoutes = require("./routes/suggestions");
+const ingredientRoutes = require("./routes/ingredientRoutes");
+const mealKitRoutes = require("./routes/mealKitRoutes");
+const personalizedMealRoutes = require('./routes/personalizedMealRoutes');
+const reviews = require("./routes/reviews");
 
 const app = express();
 
@@ -69,9 +75,13 @@ passport.deserializeUser((user, done) => {
 });
 
 // Routes
+app.use("/api/mealkits", mealKitRoutes);
+app.use("/api/reviews", reviews);
 app.use("/api/users", userRoutes);
 app.use("/api/upload", require("./routes/upload"));
-
+app.use('/api/ingredients', ingredientRoutes);
+app.use('/api/personalized-meals', personalizedMealRoutes);
+app.use("/api/suggestions", suggestionRoutes);
 // Google Auth Routes
 app.get("/auth/google", passport.authenticate("google", { scope: ["profile", "email"] }));
 

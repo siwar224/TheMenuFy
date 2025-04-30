@@ -55,4 +55,52 @@ const uploadImage = async (req, res) => {
   }
 };
 
-module.exports = { upload, uploadImage };
+const uploadMealKitImages = async (req, res) => {
+  try {
+    const files = req.files; // Utilisation de files au lieu de file pour gérer plusieurs images
+    const { mealKitId } = req.body; // Assurez-vous de recevoir l'ID du mealKit dans le corps de la requête
+
+    if (!files || files.length === 0) {
+      return res.status(400).json({ error: "No files uploaded" });
+    }
+
+    // Fonction d'upload vers Cloudinary pour chaque image
+    const uploadImageToCloudinary = (fileBuffer) => {
+      return new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          { folder: "MealEase/mealKits" }, // Dossier spécifique pour les meal kits
+          (error, result) => {
+            if (result) resolve(result.secure_url);
+            else reject(error);
+          }
+        );
+        stream.end(fileBuffer);
+      });
+    };
+
+    // Pour chaque fichier téléchargé, envoyer à Cloudinary
+    const imageUrls = [];
+    for (let file of files) {
+      const url = await uploadImageToCloudinary(file.buffer);
+      imageUrls.push(url);
+    }
+
+    // Trouver le MealKit et ajouter les URLs des images
+    const mealKit = await MealKit.findByIdAndUpdate(
+      mealKitId,
+      { $push: { images: { $each: imageUrls } } }, // Ajoute les nouvelles images à l'array "images"
+      { new: true }
+    );
+
+    // Répondre avec le MealKit mis à jour
+    res.status(200).json({
+      message: "Images uploaded successfully",
+      mealKit
+    });
+  } catch (error) {
+    console.error("Upload error:", error);
+    res.status(500).json({ error: error.message });
+  }
+};
+
+module.exports = { upload, uploadImage ,uploadMealKitImages};

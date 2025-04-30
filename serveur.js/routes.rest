@@ -1,4 +1,11 @@
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY3YmVkYjY2ZTU4NzU1NWMxNTI4NTY5OSIsImVtYWlsIjoiam9obmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc0MTEzODQwNywiZXhwIjoxNzQxMTQyMDA3fQ.bmqKN37E7YJxM4HQUMZJe4DsYlN_042mYBoACtGfts4
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4MGI2NWUwMjkxNjc1OWRiZjAxN2FhOSIsImVtYWlsIjoiam9obmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc0NTk4MTMyMiwiZXhwIjoxNzQ1OTg0OTIyfQ.5fOhzSrh3L9cW96j6OTQSlq1E-oTcHX73ZHrG_Je_JA
+@baseUrl = http://localhost:5000/api
+
+@contentType = application/json
+@ingredientId = 6488a9b2e3b7c2a1d8f5e4c3
+
+
+@mealKitId = 6488a9b2e3b7c2a1d8f5e4c3
 ### Register a User
 POST http://localhost:5000/api/users/register
 Content-Type: application/json
@@ -35,3 +42,221 @@ Content-Type: application/json
 ### Delete User (Protected)
 DELETE http://localhost:5000/api/users/profile
 Authorization: Bearer {{token}}
+
+### Create a new MealKit
+POST http://localhost:5000/api/mealkits
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Grilled Chicken Salad",
+  "description": "A healthy salad with grilled chicken and fresh vegetables.",
+  "ingredients": [
+    { "name": "Chicken Breast", "quantity": "200g" },
+    { "name": "Lettuce", "quantity": "1 head" },
+    { "name": "Cherry Tomatoes", "quantity": "1 cup" },
+    { "name": "Olive Oil", "quantity": "2 tbsp" }
+  ],
+  "servings": 2,
+  "cuisine": "Mediterranean",
+  "tags": ["healthy", "low-carb", "diabetic"],
+  "photos": [
+    "https://res.cloudinary.com/duhabmji0/image/upload/v1745633536/MealEase…"
+  ],
+  "videos": [
+    "https://www.youtube.com/watch?v=clHxpWbcAj8"
+  ],
+  "createdBy": "680b65e02916759dbf017aa9"
+}
+### Create Review for a MealKit
+POST http://localhost:5000/api/reviews
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "mealKitId": "68115f9d2cac62777667c9bc",
+  "rating": 5,
+  "comment": "Absolutely delicious and easy to make!",
+  "photo": "https://example.com/photo.jpg"
+}
+
+### Get Reviews for a MealKit
+GET http://localhost:5000/api/reviews/REPLACE_WITH_VALID_ID
+
+
+
+
+### 1. Récupérer tous les ingrédients
+GET {{baseUrl}}/ingredients
+Content-Type: {{contentType}}
+
+### 2. Créer un nouvel ingrédient
+POST {{baseUrl}}/ingredients
+Content-Type: {{contentType}}
+
+{
+  "name": "Oignon",
+  "category": "Légume",
+  "unit": "pcs",
+  "pricePerUnit": 0.45
+}
+
+### 3. Créer un autre ingrédient
+POST {{baseUrl}}/ingredients
+Content-Type: {{contentType}}
+
+{
+  "name": "Poulet",
+  "category": "Viande",
+  "unit": "kg",
+  "pricePerUnit": 8.95
+}
+
+### 4. Récupérer un ingrédient par son ID
+# Remplacez ingredientId dans la variable en haut du fichier 
+# ou directement dans l'URL ci-dessous par un ID valide
+GET {{baseUrl}}/ingredients/{{ingredientId}}
+Content-Type: {{contentType}}
+
+### 5. Mettre à jour un ingrédient
+# Remplacez ingredientId dans la variable en haut du fichier 
+# ou directement dans l'URL ci-dessous par un ID valide
+PUT {{baseUrl}}/ingredients/{{ingredientId}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Oignon Rouge",
+  "category": "Légume",
+  "unit": "pcs",
+  "pricePerUnit": 0.55
+}
+
+### 6. Supprimer un ingrédient
+# Remplacez ingredientId dans la variable en haut du fichier 
+# ou directement dans l'URL ci-dessous par un ID valide  
+DELETE {{baseUrl}}/ingredients/{{ingredientId}}
+Content-Type: {{contentType}}
+
+### 7. Test avec un ID invalide
+GET {{baseUrl}}/ingredients/invalidID
+Content-Type: {{contentType}}
+
+### 8. Créer un ingrédient avec des données incomplètes
+POST {{baseUrl}}/ingredients
+Content-Type: {{contentType}}
+
+{
+  "name": "Carotte"
+}
+
+### 9. Rechercher des ingrédients par catégorie (si cette fonctionnalité est implémentée)
+GET {{baseUrl}}/ingredients?category=Légume
+Content-Type: {{contentType}}
+
+### 10. Rechercher des ingrédients par nom (si cette fonctionnalité est implémentée)
+GET {{baseUrl}}/ingredients?name=Oignon
+Content-Type: {{contentType}}
+
+
+
+
+
+
+
+### 1. Créer un repas personnalisé
+POST {{baseUrl}}/personalized-meals
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "mealKitId": "6488a9b2e3b7c2a1d8f5e4c3",
+  "servings": 4
+}
+
+### 2. Créer un repas personnalisé avec plus de portions
+POST {{baseUrl}}/personalized-meals
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "mealKitId": "{{mealKitId}}",
+  "servings": 6
+}
+
+### 3. Créer un repas personnalisé avec moins de portions
+POST {{baseUrl}}/personalized-meals
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "mealKitId": "{{mealKitId}}",
+  "servings": 2
+}
+
+### 4. Tester avec un ID de kit repas invalide
+POST {{baseUrl}}/personalized-meals
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "mealKitId": "invalid_id_here",
+  "servings": 4
+}
+
+### 5. Tester avec un ID de kit repas qui n'existe pas
+POST {{baseUrl}}/personalized-meals
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "mealKitId": "60f7a9b2e3b7c2a1d8f5e4c3",
+  "servings": 4
+}
+
+### 6. Tester sans token d'authentification (si l'authentification est requise)
+POST {{baseUrl}}/personalized-meals
+Content-Type: {{contentType}}
+
+{
+  "mealKitId": "{{mealKitId}}",
+  "servings": 4
+}
+
+### 7. Tester avec des données incomplètes
+POST {{baseUrl}}/personalized-meals
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "mealKitId": "{{mealKitId}}"
+}
+
+### 8. Tester avec des portions négatives
+POST {{baseUrl}}/personalized-meals
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "mealKitId": "{{mealKitId}}",
+  "servings": -2
+}
+
+### 9. Tester avec des portions à zéro
+POST {{baseUrl}}/personalized-meals
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "mealKitId": "{{mealKitId}}",
+  "servings": 0
+}
+
+### 10. Tester avec un nombre très élevé de portions
+POST {{baseUrl}}/personalized-meals
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "mealKitId": "{{mealKitId}}",
+  "servings": 50
+}
