@@ -15,29 +15,25 @@ const MealKitDetailsPage = () => {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [reviews, setReviews] = useState([]); // ✅ Now it's correct (inside the function)
   const [error, setError] = useState(null);
-  const fetchReviews = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await axios.get(
-        `http://localhost:5000/api/reviews/${id}`,
-        {
-          headers: {
-            "Content-Type": "application/json",
-            'Authorization': `Bearer ${localStorage.getItem("token")}`
-          },
-        }
-      );
-      
-      setReviews(Array.isArray(response.data) ? response.data : []);
-    } catch (err) {
-      console.error("Failed to fetch reviews:", err);
-      setError("Failed to load reviews. Please try again later.");
-      setReviews([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+const [personalSentiment, setPersonalSentiment] = useState(null);
+const [globalSentiment, setGlobalSentiment] = useState(null);
+const fetchReviews = async () => {
+  try {
+    const token = localStorage.getItem("token");
+    const response = await fetch(`http://localhost:5000/api/reviews/${id}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await response.json();
+    setReviews(data.reviews || []);
+    setPersonalSentiment(data.personalSentiment);
+    setGlobalSentiment(data.globalSentiment);
+  } catch (error) {
+    console.error("Erreur lors du chargement des avis :", error);
+  }
+};
   
     useEffect(() => {
       fetchReviews();
@@ -184,6 +180,7 @@ const MealKitDetailsPage = () => {
 />
 
     </div>
+    
   )}
 
   {/* Catégorie en haut à droite */}
@@ -197,7 +194,38 @@ const MealKitDetailsPage = () => {
   >
     {mealKit.category}
   </div>
+{/* ⭐ Score moyen */}
+<div className="flex items-center gap-2 mt-2">
+    <span className="text-yellow-400 font-semibold">
+      {mealKit.overallSentimentScore.toFixed(1)} / 1.0
+      
+    </span>
+    <div className="flex">
+      {Array.from({ length: 5 }, (_, i) => (
+        <span key={i} className={`text-yellow-400 ${i < Math.round(mealKit.overallSentimentScore * 5) ? "" : "opacity-20"}`}>★</span>
+      ))}
+    </div>
+  </div>
 
+  <div className="text-xs text-gray-400 mt-1">
+    {mealKit.positiveReviewCount} positifs, {mealKit.neutralReviewCount} neutres, {mealKit.negativeReviewCount} négatifs
+  </div>
+  {personalSentiment && personalSentiment.count > 0 && (
+  <div className="mt-4">
+    <h3 className="text-lg text-white font-semibold">Votre avis moyen :</h3>
+    <div className="flex items-center gap-2">
+      <span className="text-yellow-400 font-bold">
+        {personalSentiment.score.toFixed(2)} / 1.0
+      </span>
+      <div className="flex">
+        {Array.from({ length: 5 }, (_, i) => (
+          <span key={i} className={`text-yellow-400 ${i < Math.round(personalSentiment.score * 5) ? "" : "opacity-20"}`}>★</span>
+        ))}
+      </div>
+    </div>
+    <p className="text-sm text-gray-400">{personalSentiment.count} avis postés</p>
+  </div>
+)}
   {/* Repas Name and Description Below Image */}
   <div className="mt-4">
     <h1 className="text-3xl md:text-4xl font-bold text-white">{mealKit.name}</h1>

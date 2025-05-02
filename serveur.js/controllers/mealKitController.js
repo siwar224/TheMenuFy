@@ -365,3 +365,70 @@ exports.calculateNutritionalInfo = async function(id, servings, per100g = false)
     throw error;
   }
 };
+exports.getRecommendedMealKits = async (req, res) => {
+  try {
+    const kits = await MealKit.find({ overallSentimentScore: { $gt: 0.5 } }) // Seuil configurable
+      .sort({ overallSentimentScore: -1 })
+      .limit(10); // Limite facultative
+    res.json(kits);
+  } catch (error) {
+    console.error("Erreur recommandation globale:", error);
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+};
+exports.getPersonalizedRecommendations = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    // Trouver tous les avis positifs de ce user
+    const reviews = await Review.find({ user: userId, sentiment: "POSITIVE" });
+
+    const likedKitIds = reviews.map((r) => r.mealKit.toString());
+
+    // Supprimer les doublons (au cas où)
+    const uniqueKitIds = [...new Set(likedKitIds)];
+
+    const kits = await MealKit.find({ _id: { $in: uniqueKitIds } });
+
+    res.json(kits);
+  } catch (error) {
+    console.error("Erreur recommandation personnalisée:", error);
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+};
+exports.getSmartRecommendations = async (req, res) => {
+  try {
+    const user = req.user;
+
+    // Charger les infos du user avec ses préférences
+    const fullUser = await User.findById(user.id);
+    if (!fullUser) return res.status(404).json({ message: "Utilisateur introuvable" });
+
+    const preferences = fullUser.preferences || {};
+    const { favoriteCuisines = [], healthProfile, allergens = [] } = preferences;
+
+    // Étape 1: Lister les kits compatibles
+    let filters = {};
+
+    if (favoriteCuisines.length > 0) {
+      filters.cuisine = { $in: favoriteCuisines };
+    }
+
+    // Exclure les kits qui contiennent des ingrédients allergènes
+    if (allergens.length > 0) {
+      filters["ingredients.name"] = { $nin: allergens };
+    }
+
+    // Ajouter un filtre par tag selon healthProfile
+    if (healthProfile && healthProfile !== "none") {
+      filters.tags = { $in: [healthProfile] }; // Ex: "diabetic", "athlete"
+    }
+
+    const matchingKits = await MealKit.find(filters).sort({ overallSentimentScore: -1 });
+
+    res.json(matchingKits);
+  } catch (error) {
+    console.error("Erreur dans la recommandation intelligente:", error);
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+};

@@ -360,12 +360,14 @@ const MealKitCreatePage = () => {
               >
                 {/* Name Field */}
                 <div className="space-y-2">
+                  
                   <label htmlFor="name" className="block text-sm font-medium text-white/80 flex items-center">
                     <svg className="w-4 h-4 mr-2 text-[#FA8072]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                     </svg>
                     Nom du Kit Repas
                   </label>
+                  
                   <input
                     type="text"
                     id="name"
@@ -376,6 +378,18 @@ const MealKitCreatePage = () => {
                     placeholder="Nom du Kit"
                     required
                   />
+                  <label className="block text-white">Catégorie santé</label>
+<select
+  value={mealKitData.tags}
+  onChange={(e) => setMealKitData({ ...mealKitData, tags: [e.target.value] })}
+  className="w-full bg-white/10 text-white p-2 rounded"
+>
+  <option value="">-- Choisir --</option>
+  <option value="athlete">Athlète</option>
+  <option value="diabetic">Diabétique</option>
+  <option value="allergic">Allergique</option>
+</select>
+
                 </div>
                 {/*<div className='hidden'>{mealKitData.creator= user._id}</div>*/  }
                 {/* Image Upload */}
@@ -386,6 +400,7 @@ const MealKitCreatePage = () => {
                     </svg>
                     Image du kit repas
                   </label>
+                  
                   <motion.div 
                     className="relative mt-2"
                     whileHover={{ scale: 1.01 }}
@@ -443,6 +458,7 @@ const MealKitCreatePage = () => {
       
                 {/* Description */}
                 <div className="space-y-2 md:col-span-2">
+                  
                   <label htmlFor="description" className="block text-sm font-medium text-white/80 flex items-center">
                     <svg className="w-4 h-4 mr-2 text-[#FA8072]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />

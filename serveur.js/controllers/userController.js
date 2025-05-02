@@ -147,4 +147,31 @@ exports.toggle2FA = async (req, res) => {
   } catch (error) {
     res.status(500).json({ message: "Failed to update 2FA settings" });
   }
+  
 };
+// PUT /api/users/preferences
+exports.updatePreferences = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { favoriteCuisines, allergens, dislikes, healthProfile } = req.body;
+
+    const user = await User.findByIdAndUpdate(
+      userId,
+      {
+        preferences: {
+          favoriteCuisines,
+          allergens,
+          dislikes,
+          healthProfile,
+        },
+      },
+      { new: true }
+    );
+
+    res.status(200).json(user.preferences);
+  } catch (error) {
+    console.error("Erreur mise à jour préférences :", error);
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+};
+

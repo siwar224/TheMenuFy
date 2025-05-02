@@ -27,7 +27,10 @@ import ReviewsPage from "./pages/ReviewsPage";
 import MealKitReviewsPage from "./pages/MealKitReviewsPage";
 import MealKitsPage from "./pages/MealKitsPage";
 import MealKitCreatePage from'./pages/MealKitCreatePage';
-import MealKitDetailsPage from "./pages/MealKitDetailsPage"
+import MealKitDetailsPage from "./pages/MealKitDetailsPage";
+import RecommendedKitsPage from "./pages/RecommendedKitsPage";
+import PersonalRecommendationsPage from "./pages/PersonalRecommendationsPage"
+import SmartRecommendationsPage from "./pages/SmartRecommendationsPage"
 const App = () => {
   const location = useLocation(); // Get the current route
   // Pages where we don't want to show the footer
@@ -56,6 +59,9 @@ const App = () => {
   <Route path="/kits-repas" element={<MealKitsPage />} />
   <Route path="/create-kits" element={<MealKitCreatePage />} />
   <Route path="/meal-kit/:id" element={<MealKitDetailsPage />} />
+  <Route path="/RecommendedKitsPage" element={<RecommendedKitsPage />} />
+  <Route path="/PersonalRecommendationsPage" element={<PersonalRecommendationsPage />} />
+  <Route path="/SmartRecommendationsPage" element={<SmartRecommendationsPage />} />
 
   {/* Protected Routes - Only accessible when logged in */}
   <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />

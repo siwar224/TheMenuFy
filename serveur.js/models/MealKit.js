@@ -9,6 +9,8 @@ const mealKitSchema = new mongoose.Schema({
   cookingTime: { type: Number },
   baseServings: { type: Number, default: 2 },
   price: { type: Number, required: true },
+  tags: [{ type: String }], // Doit contenir des valeurs comme "athlete", "diabetic"
+
   ingredients: [{
     ingredient: { type: mongoose.Schema.Types.ObjectId, ref: 'Ingredient' },
     quantity: { type: Number },

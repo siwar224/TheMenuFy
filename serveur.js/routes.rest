@@ -1,4 +1,4 @@
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4MGI2NWUwMjkxNjc1OWRiZjAxN2FhOSIsImVtYWlsIjoiam9obmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc0NTk4MTMyMiwiZXhwIjoxNzQ1OTg0OTIyfQ.5fOhzSrh3L9cW96j6OTQSlq1E-oTcHX73ZHrG_Je_JA
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4MTFlNjFmMjAwNjkwOGIwZjQ1Nzk1ZiIsImVtYWlsIjoiam9obmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc0NjExMTgzOSwiZXhwIjoxNzQ2MTE1NDM5fQ.YiY6GvEXH1k09WrP0Lib15uKx-3bwbtk_vguAvSB4Cg
 @baseUrl = http://localhost:5000/api
 
 @contentType = application/json
@@ -76,7 +76,7 @@ Authorization: Bearer {{token}}
 {
   "mealKitId": "68115f9d2cac62777667c9bc",
   "rating": 5,
-  "comment": "Absolutely delicious and easy to make!",
+  "comment": "This was amazing and delicious!",
   "photo": "https://example.com/photo.jpg"
 }
 

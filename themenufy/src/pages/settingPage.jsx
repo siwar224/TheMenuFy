@@ -13,6 +13,7 @@ import BlurContainer from "../components/blurContainer";
 import Button from "../components/button";
 import EditProfile from "./editProfile";
 import PageLayout from "../components/PageLayout";
+import Preferences from "../components/PreferencesSettings";
 
 const Settings = () => {
   const [activeTab, setActiveTab] = useState("general");
@@ -82,6 +83,9 @@ const Settings = () => {
         );
       case "editProfile":
         return <EditProfile />;
+      case "preferences":
+  return <Preferences />;
+
       default:
         return <div className="text-white">Select a setting category</div>;
     }
@@ -123,6 +127,15 @@ const Settings = () => {
             >
               <UserCog size={18} className="mr-2" />
               {isSidebarOpen && <span>Edit Profile</span>}
+            </button>
+            <button
+              onClick={() => setActiveTab("preferences")}
+              className={`flex items-center w-full px-4 py-2 rounded-md transition-all hover:bg-yellow-500 hover:text-black ${
+                activeTab === "preferences" ? "bg-yellow-500 text-black" : ""
+              }`}
+            >
+              <UserCog size={18} className="mr-2" />
+              {isSidebarOpen && <span>preferences</span>}
             </button>
           </div>
         </div>

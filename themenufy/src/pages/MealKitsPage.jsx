@@ -190,6 +190,7 @@ const MealKitsPage = () => {
 
     {/* Meal Kits Grid */}
 <div className="p-4 md:p-8" ref={containerRef}>
+  
   {filteredMealKits.length > 0 ? (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       {filteredMealKits.map((kit) => (
@@ -201,25 +202,37 @@ const MealKitsPage = () => {
         >
          {kit.images && kit.images.length > 0 && (
   <div className="h-48 w-full overflow-hidden">
+    
     <img
-      src={kit.images[0]} // ✅ Utilisation directe de l’URL Cloudinary
+    
+      src={kit.images[0]} // ✅ Utilisation di
+      // recte de l’URL Cloudinary
       alt={kit.name}
       className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
     />
+    
+   
   </div>
 )}
 
 
-          <div className="p-4 flex flex-col flex-grow">
+          <div className="p-4 flex flex-col flex-grow">       
             <div className="flex-grow">
               <h2 
                 className="text-xl font-bold mb-2 text-white" // Texte en blanc
               >
-                {kit.name}
+                {kit.name}{kit.overallSentimentScore >= 0.5 && (
+  <span className="bg-green-600 text-white text-xs px-2 py-1 rounded-full ml-2">
+    Recommandé
+  </span>
+)}
+
               </h2>
+              
               <p 
                 className="text-sm text-gray-300 line-clamp-2 mb-4" // Texte plus clair pour une meilleure lisibilité
               >
+                
                 {kit.description}
               </p>
             </div>
@@ -245,6 +258,22 @@ const MealKitsPage = () => {
               </span>
             </div>
 
+  {/* ⭐ Score moyen */}
+  <div className="flex items-center gap-2 mt-2">
+    <span className="text-yellow-400 font-semibold">
+      {kit.overallSentimentScore.toFixed(1)} / 1.0
+    </span>
+    <div className="flex">
+      {Array.from({ length: 5 }, (_, i) => (
+        <span key={i} className={`text-yellow-400 ${i < Math.round(kit.overallSentimentScore * 5) ? "" : "opacity-20"}`}>★</span>
+      ))}
+    </div>
+  </div>
+
+  <div className="text-xs text-gray-400 mt-1">
+    {kit.positiveReviewCount} positifs, {kit.neutralReviewCount} neutres, {kit.negativeReviewCount} négatifs
+  </div>
+  
             <div className="flex justify-between items-center mt-auto">
               <span 
                 className="text-lg font-bold text-white" // Texte en blanc pour le prix

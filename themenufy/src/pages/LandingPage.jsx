@@ -3,6 +3,9 @@ import React, { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import Button from "../components/button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import RecommendedSection from "../components/RecommendedSection";
+import MyPersonalRecommendations from "../components/MyPersonalRecommendations";
+import SmartRecommendationSection from "../components/SmartRecommendationSection";
 import {
   faBook,
   faBullhorn,
@@ -106,7 +109,10 @@ const LandingPage = () => {
                   </div>
                 ))}
               </div>
-
+              <MyPersonalRecommendations />
+             
+              {/*<RecommendedSection />*/}
+              <SmartRecommendationSection />
               {/* Services Section */}
               <div
                 id="services"

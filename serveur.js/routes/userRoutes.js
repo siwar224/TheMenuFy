@@ -6,6 +6,7 @@ const {
   updateUser,
   deleteUser,
   toggle2FA,
+  updatePreferences,
 } = require("../controllers/userController");
 const { protect } = require("../middleware/authMiddleware");
 const { googleAuth,  facebookAuth,  requestPasswordReset,resetPassword,setup2FA,verify2FA } = require("../controllers/authController");
@@ -30,8 +31,10 @@ router.post("/toggle-2fa", toggle2FA);
 router.post("/setup-2fa",protect, setup2FA);
 router.post("/verify-2fa", protect,verify2FA);
 router.get("/profile", protect, getProfile);
+router.put("/preferences", protect, updatePreferences);
 router.put("/profile", protect, updateUser);
 router.delete("/profile", protect, deleteUser);
+
 router.post("/google", googleAuth);
 router.get("/admin-dashboard", protect, verifyRole(["admin", "superadmin"]), (req, res) => {
   res.json({ message: "Admin access granted!" });

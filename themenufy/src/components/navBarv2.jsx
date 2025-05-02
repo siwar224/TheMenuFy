@@ -134,6 +134,12 @@ const NavbarV2 = () => {
         <div className="md:hidden absolute top-16 left-0 w-full bg-black/90 text-white flex flex-col items-center space-y-6 py-6">
           {isAuthenticated ? (
             <>
+              <Link to="/recommended" className="text-lg hover:text-[#FA8072]">
+                Recommandés
+              </Link>
+              <Link to="/smart-recommendations" className="text-white hover:text-yellow-500">
+                Reco. Intelligentes
+              </Link>
               <Link to="/" className="text-lg hover:text-[#FA8072]" onClick={() => setIsMobileMenuOpen(false)}>
                 Home
               </Link>
@@ -146,6 +152,7 @@ const NavbarV2 = () => {
               <Link to="/contact" className="text-lg hover:text-[#FA8072]" onClick={() => setIsMobileMenuOpen(false)}>
                 Contact
               </Link>
+              
             </>
           ) : (
             <>

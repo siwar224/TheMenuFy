@@ -167,6 +167,7 @@ const NavbarV1 = () => {
           >
             About Us
           </div>
+          
           <Link
             to="/MenuPage"
             onClick={() => setIsMobileMenuOpen(false)}
