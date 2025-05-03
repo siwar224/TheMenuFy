@@ -51,6 +51,9 @@ const Navbar = () => {
         <Link to="/contact" className="text-white hover:text-yellow-500 transition">
           Contact
         </Link>
+        <Link to="/reviews" className="text-white hover:text-yellow-500 transition">
+            Forum
+          </Link>
       </div>
 
       {/* Right Section: Search Bar & Profile */}
@@ -112,6 +115,9 @@ const Navbar = () => {
           </Link>
           <Link to="/contact" className="text-lg hover:text-yellow-500" onClick={() => setIsMobileMenuOpen(false)}>
             Contact
+          </Link>
+          <Link to="/reviews" className="text-lg hover:text-yellow-500" onClick={() => setIsMobileMenuOpen(false)}>
+            Forum
           </Link>
         </div>
       )}

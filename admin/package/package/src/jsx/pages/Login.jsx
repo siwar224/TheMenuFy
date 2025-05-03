@@ -42,7 +42,7 @@ function Login (props) {
 					<div className="col-lg-6 col-md-7 box-skew d-flex">
 						<div className="authincation-content">
 							<div className="mb-4">
-								<h3 className="mb-1 font-w600">Welcome to Sego</h3>
+								<h3 className="mb-1 font-w600">Welcome to The Menuy</h3>
 								<p className="">Sign in by entering information below</p>
 							</div>
 							{props.errorMessage && (
