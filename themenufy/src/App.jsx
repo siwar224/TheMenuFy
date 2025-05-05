@@ -31,6 +31,8 @@ import MealKitDetailsPage from "./pages/MealKitDetailsPage";
 import RecommendedKitsPage from "./pages/RecommendedKitsPage";
 import PersonalRecommendationsPage from "./pages/PersonalRecommendationsPage"
 import SmartRecommendationsPage from "./pages/SmartRecommendationsPage"
+import Recommendations from "./pages/RecommendationsPage";
+import GlobalRecommendations from "./pages/GlobalRecommendationsPage";
 const App = () => {
   const location = useLocation(); // Get the current route
   // Pages where we don't want to show the footer
@@ -43,7 +45,7 @@ const App = () => {
         {/* Routes */}
         <Routes>
   {/* Public Routes */}
-  <Route path="/" element={<CataloguePage />} />
+  <Route path="/" element={<LandingPage />} />
   <Route path="/login" element={<Login />} />
   <Route path="/register" element={<Register />} />
   <Route path="/reset" element={<ResetPassword />} />
@@ -62,6 +64,9 @@ const App = () => {
   <Route path="/RecommendedKitsPage" element={<RecommendedKitsPage />} />
   <Route path="/PersonalRecommendationsPage" element={<PersonalRecommendationsPage />} />
   <Route path="/SmartRecommendationsPage" element={<SmartRecommendationsPage />} />
+  <Route path="/recommendations" element={<Recommendations />} />
+  <Route path="/GlobalRecommendations" element={<GlobalRecommendations />} />
+
 
   {/* Protected Routes - Only accessible when logged in */}
   <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />

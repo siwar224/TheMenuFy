@@ -5,6 +5,7 @@ const session = require("express-session");
 const passport = require("passport");
 const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const cors = require("cors");
+const recommendationsRoutes = require('./routes/recommendations.routes');
 
 
 const userRoutes = require("./routes/userRoutes");
@@ -82,6 +83,7 @@ app.use("/api/upload", require("./routes/upload"));
 app.use('/api/ingredients', ingredientRoutes);
 app.use('/api/personalized-meals', personalizedMealRoutes);
 app.use("/api/suggestions", suggestionRoutes);
+app.use('/api/recommendations', recommendationsRoutes);
 // Google Auth Routes
 app.get("/auth/google", passport.authenticate("google", { scope: ["profile", "email"] }));
 
