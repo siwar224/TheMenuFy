@@ -5,9 +5,13 @@ import React, { useState, useEffect } from "react";
 const NavbarV2 = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
+  const [profilePicture, setProfilePicture] = useState(null);
+  const [user, setUser] = useState(null);
 
   const navigate = useNavigate();
 
@@ -27,9 +31,60 @@ const NavbarV2 = () => {
     return () => document.removeEventListener("click", handleClickOutside);
   }, []);
 
+  // Fetch user profile picture on component mount
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        // Check if token exists
+        const token = localStorage.getItem("token");
+        if (!token) {
+          console.log("No authentication token found, user might not be logged in");
+          setLoading(false);
+          return; // Exit early if no token - user is not logged in
+        }
+  
+        const response = await fetch("http://localhost:5000/api/users/profile", {
+          method: "GET",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
+  
+        if (!response.ok) {
+          // Handle different error responses
+          if (response.status === 401) {
+            console.log("Token expired or invalid, redirecting to login");
+            localStorage.removeItem("token"); // Clear invalid token
+            localStorage.removeItem("role");
+            navigate("/login"); // Redirect to login page
+            return;
+          }
+          throw new Error(`Failed to fetch profile data: ${response.status}`);
+        }
+  
+        const data = await response.json();
+        setUser(data);
+        // Check if profile picture exists in the response
+        if (data.profilePicture) {
+          setProfilePicture(data.profilePicture);
+        }
+      } catch (err) {
+        console.error("Profile fetch error:", err.message);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchProfile();
+  }, [navigate]);
+
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("role");
+    setProfilePicture(null);
+    setUser(null);
     navigate("/login");
   };
 
@@ -40,10 +95,11 @@ const NavbarV2 = () => {
 
   // Grouped nav links
   const mainNavLinks = [
-    { path: "/landingpage", label: "Accueil" },
+    { path: "/", label: "Accueil" },
     { path: "/kits-repas", label: "Kits Repas" },
     { path: "/menuPage", label: "Menu" },
     { path: "/cartPage", label: "Panier" },
+    { path: "/event-customization", label: " Personnalisation event" },
   ];
   
   const recommendationLinks = [
@@ -68,7 +124,7 @@ const NavbarV2 = () => {
     >
       {/* Logo */}
       <div className="flex items-center space-x-4 w-1/4">
-        <Link to="/landingpage" className="flex items-center space-x-2">
+        <Link to="/" className="flex items-center space-x-2">
           <img src="logo.png" alt="Logo" className="h-8" />
           <h1 className="text-2xl font-bold text-white">TheMenuFy</h1>
         </Link>
@@ -184,9 +240,17 @@ const NavbarV2 = () => {
         <div className="relative" onClick={(e) => e.stopPropagation()}>
           <button
             onClick={(e) => toggleDropdown(e, "profile")}
-            className="w-9 h-9 flex items-center justify-center bg-gray-200 rounded-full hover:ring-2 hover:ring-[#FA8072] transition"
+            className="w-9 h-9 flex items-center justify-center bg-gray-200 rounded-full hover:ring-2 hover:ring-[#FA8072] transition overflow-hidden"
           >
-            <User className="text-gray-700" size={20} />
+            {profilePicture ? (
+              <img 
+                src={profilePicture} 
+                alt="Profile" 
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <User className="text-gray-700" size={20} />
+            )}
           </button>
 
           {activeDropdown === "profile" && (
@@ -314,30 +378,45 @@ const NavbarV2 = () => {
             <Search className="absolute right-3 top-3 text-gray-500" size={20} />
           </div>
           
-          {/* Mobile Profile Links */}
-          <Link
-            to="/profilePage"
-            className="py-2 mt-4 text-lg text-white hover:text-[#FA8072]"
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            Profil
-          </Link>
-          <Link
-            to="/settings"
-            className="py-2 text-lg text-white hover:text-[#FA8072]"
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            Paramètres
-          </Link>
-          <button
-            onClick={() => {
-              handleLogout();
-              setIsMobileMenuOpen(false);
-            }}
-            className="py-2 text-lg text-white hover:text-[#FA8072]"
-          >
-            Déconnexion
-          </button>
+          {/* Mobile Profile Section with Picture */}
+          <div className="mt-4 flex items-center space-x-3">
+            <div className="w-8 h-8 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
+              {profilePicture ? (
+                <img 
+                  src={profilePicture} 
+                  alt="Profile" 
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <User className="text-gray-700" size={18} />
+              )}
+            </div>
+            <div className="flex flex-col">
+              <Link
+                to="/profilePage"
+                className="py-1 text-lg text-white hover:text-[#FA8072]"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                Profil
+              </Link>
+              <Link
+                to="/settings"
+                className="py-1 text-lg text-white hover:text-[#FA8072]"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                Paramètres
+              </Link>
+              <button
+                onClick={() => {
+                  handleLogout();
+                  setIsMobileMenuOpen(false);
+                }}
+                className="py-1 text-lg text-white hover:text-[#FA8072] text-left"
+              >
+                Déconnexion
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </nav>

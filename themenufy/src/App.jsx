@@ -33,6 +33,12 @@ import PersonalRecommendationsPage from "./pages/PersonalRecommendationsPage"
 import SmartRecommendationsPage from "./pages/SmartRecommendationsPage"
 import Recommendations from "./pages/RecommendationsPage";
 import GlobalRecommendations from "./pages/GlobalRecommendationsPage";
+import EventCustomization from "./pages/EventCustomization";
+import UserOrders from "./pages/UserOrders";
+import PageNotFound from "./pages/PageNotFound";
+import HomePage from "./pages/HomePage";
+import CaloriesResult from "./pages/CaloriesResult";
+import Healthyme from "./pages/Healthyme";
 const App = () => {
   const location = useLocation(); // Get the current route
   // Pages where we don't want to show the footer
@@ -45,7 +51,7 @@ const App = () => {
         {/* Routes */}
         <Routes>
   {/* Public Routes */}
-  <Route path="/" element={<LandingPage />} />
+  <Route path="/" element={<HomePage  />} />
   <Route path="/login" element={<Login />} />
   <Route path="/register" element={<Register />} />
   <Route path="/reset" element={<ResetPassword />} />
@@ -66,6 +72,12 @@ const App = () => {
   <Route path="/SmartRecommendationsPage" element={<SmartRecommendationsPage />} />
   <Route path="/recommendations" element={<Recommendations />} />
   <Route path="/GlobalRecommendations" element={<GlobalRecommendations />} />
+  <Route path="/eventcustomization" element={<EventCustomization />} />
+  <Route path="/PageNotFound" element={<PageNotFound />} />
+  <Route path="/healthyme" element={<Healthyme />} />
+
+  <Route path="/aboutus" element={<AboutUs />} />
+  <Route path="/cartpage" element={<CartPage />} />
 
 
   {/* Protected Routes - Only accessible when logged in */}
@@ -79,6 +91,8 @@ const App = () => {
   <Route path="/aboutus" element={<ProtectedRoute><AboutUs /></ProtectedRoute>} />
   <Route path="/ManageMealKitsPage" element={<ProtectedRoute><ManageMealKitsPage /></ProtectedRoute>} />
   <Route path="/connectWithFB" element={<ProtectedRoute><ConnectWithFB /></ProtectedRoute>} />
+  <Route path="/user-orders" element={<ProtectedRoute><UserOrders /></ProtectedRoute>} />
+  <Route path="/calories-result" element={<ProtectedRoute><CaloriesResult /></ProtectedRoute>} />
 
   {/* Admin/Superadmin Routes */}
   <Route path="/admin" element={<ProtectedRoute>{/* <AdminDashboard /> */}</ProtectedRoute>} />
