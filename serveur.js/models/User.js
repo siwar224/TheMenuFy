@@ -4,7 +4,7 @@ const bcrypt = require("bcryptjs");
 const userSchema = new mongoose.Schema({
   firstName: { type: String, required: true, trim: true },
   lastName: { type: String, required: true, trim: true },
-  
+
   email: {
     type: String,
     required: true,
@@ -12,6 +12,7 @@ const userSchema = new mongoose.Schema({
     trim: true,
     lowercase: true,
   },
+
   password: {
     type: String,
     minlength: 6,
@@ -28,13 +29,29 @@ const userSchema = new mongoose.Schema({
     enum: ["superadmin", "admin", "user"],
     default: "user",
   },
+
   preferences: {
     favoriteCuisines: [{ type: String }],
     allergens: [{ type: String }],
     dislikes: [{ type: String }],
-    healthProfile: { type: String, enum: ["athlete", "diabetic", "allergic", "none"], default: "none" },
+    healthProfile: {
+      type: String,
+      enum: ["athlete", "diabetic", "allergic", "none"],
+      default: "none",
+    },
   },
-  profilePic: { type: String, default: "" }, 
+
+  // 🆕 Personal Information Section
+  weight: { type: Number },        // in kilograms
+  height: { type: Number },        // in centimeters
+  age: { type: Number },
+  gender: {
+    type: String,
+    enum: ["Male", "Female", "Other"],
+  },
+  isAthletic: { type: Boolean, default: false },
+
+  profilePic: { type: String, default: "" },
   coverPic: { type: String, default: "" },
   createdAt: { type: Date, default: Date.now },
   resetToken: { type: String },

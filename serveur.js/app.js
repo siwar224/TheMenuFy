@@ -6,6 +6,7 @@ const passport = require("passport");
 const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const cors = require("cors");
 const recommendationsRoutes = require('./routes/recommendations.routes');
+const reviewRoute = require("./routes/YasmineReviewRoute");
 
 
 const userRoutes = require("./routes/userRoutes");
@@ -14,6 +15,8 @@ const ingredientRoutes = require("./routes/ingredientRoutes");
 const mealKitRoutes = require("./routes/mealKitRoutes");
 const personalizedMealRoutes = require('./routes/personalizedMealRoutes');
 const reviews = require("./routes/reviews");
+const eventTypeRoutes = require("./routes/eventTypeRoutes"); // adapte le chemin
+const cartRoutes = require('./routes/cartRoutes');
 
 const app = express();
 
@@ -84,6 +87,9 @@ app.use('/api/ingredients', ingredientRoutes);
 app.use('/api/personalized-meals', personalizedMealRoutes);
 app.use("/api/suggestions", suggestionRoutes);
 app.use('/api/recommendations', recommendationsRoutes);
+app.use("/api/review", reviewRoute);
+app.use("/api/event-types", eventTypeRoutes);
+app.use('/api/cart', cartRoutes);
 // Google Auth Routes
 app.get("/auth/google", passport.authenticate("google", { scope: ["profile", "email"] }));
 

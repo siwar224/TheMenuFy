@@ -33,6 +33,15 @@ positiveReviewCount: { type: Number, default: 0 },
 negativeReviewCount: { type: Number, default: 0 },
 neutralReviewCount: { type: Number, default: 0 },
 createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+// Add reaction fields
+likes: [{
+  type: mongoose.Schema.Types.ObjectId,
+  ref: 'User'
+}],
+dislikes: [{
+  type: mongoose.Schema.Types.ObjectId,
+  ref: 'User'
+}],
 
 },
 

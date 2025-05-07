@@ -68,13 +68,14 @@ function Register() {
   return (
     <div className="flex flex-col min-h-screen">
       {/* Background Image */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat -z-10"
-        style={{
-          backgroundImage: "url('/login1.jpg')",
-          boxShadow: "inset 0 0 0 2000px rgba(0, 0, 0, 0.3)",
-        }}
-      />
+      <div className="absolute inset-0 bg-cover bg-center bg-no-repeat -z-10">
+        <img 
+          src="/login1.jpg" 
+          alt="Background" 
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+      </div>
 
       {/* Main Content */}
       <main className="relative flex-grow flex items-center justify-center pt-12 pb-8 px-2 sm:px-4 lg:px-6">

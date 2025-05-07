@@ -13,6 +13,7 @@
   "dependencies": {
     "@fortawesome/free-solid-svg-icons": "^6.7.2",
     "@fortawesome/react-fontawesome": "^0.2.2",
+    "@heroicons/react": "^2.2.0",
     "@react-oauth/google": "^0.12.1",
     "@tailwindcss/line-clamp": "^0.4.4",
     "@tailwindcss/vite": "^4.0.3",
@@ -28,11 +29,13 @@
     "prop-types": "^15.8.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "react-hot-toast": "^2.5.2",
     "react-icons": "^5.5.0",
     "react-map-gl": "^8.0.1",
     "react-rating": "^2.0.5",
     "react-router-dom": "^7.1.5",
     "react-social-login-buttons": "^4.1.1",
+    "react-toastify": "^11.0.5",
     "reactjs-social-login": "^2.6.3",
     "themenufy": "file:"
   },

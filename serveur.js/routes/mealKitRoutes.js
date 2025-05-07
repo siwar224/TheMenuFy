@@ -2,6 +2,7 @@
 const express = require('express');
 const router = express.Router();
 const mealKitController = require('../controllers/mealKitController');
+const reactionController     = require('../controllers/reactionController');
 const { protect } = require("../middleware/authMiddleware");
 const { getRecommendedMealKits,getPersonalRecommendations,getSmartRecommendations   } = require("../controllers/recommendationController");
 
@@ -28,5 +29,10 @@ router.post('/:id/nutritional-info', mealKitController.calculateNutritionalInfo)
 router.post('/', protect,mealKitController.createMealKit); // Création d'un nouveau kit
 router.put('/:id', mealKitController.updateMealKit); // Mise à jour d'un kit
 router.delete('/:id', mealKitController.deleteMealKit); // Suppression d'un kit
+
+
+
+// New routes for reactions and comments
+router.post('/:id/reaction', protect, reactionController.handleReaction);
 
 module.exports = router;
