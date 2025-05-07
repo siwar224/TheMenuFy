@@ -7,6 +7,7 @@ const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const cors = require("cors");
 
 const userRoutes = require("./routes/userRoutes");
+const calorieRoutes = require('./routes/calorieRoutes');
 
 const app = express();
 
@@ -93,6 +94,10 @@ app.get("/logout", (req, res) => {
     res.redirect("http://localhost:5173");
   });
 });
+const healthProfileRoutes = require('./routes/healthProfileRoutes');
+app.use('/api/health-profiles', healthProfileRoutes);
+
+
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
