@@ -19,6 +19,7 @@ import ServicesPage from "./pages/ServicesPage";
 import ReviewsPage from "./pages/ReviewsPage";
 import Monlist from "./pages/monlist"
 import CommentedReviews from "./pages/CommentedReviews"
+import RecipeSearch from "./pages/RecipeSearch";
 
 const App = () => {
   const location = useLocation(); // Get the current route
@@ -48,6 +49,7 @@ const App = () => {
           <Route path="/reviews" element={<ReviewsPage />} />
           <Route path="/Settings/list" element={<Monlist />} />
           <Route path="/Settings/CommentedReviews" element={<CommentedReviews />} />
+          <Route path="/recipe" element={<RecipeSearch />} />
 
 
 
