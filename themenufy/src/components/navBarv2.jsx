@@ -99,7 +99,7 @@ const NavbarV2 = () => {
     { path: "/kits-repas", label: "Kits Repas" },
     { path: "/menuPage", label: "Menu" },
     { path: "/cartPage", label: "Panier" },
-    { path: "/event-customization", label: " Personnalisation event" },
+    { path: "/eventCustomization", label: " Personnalisation event" },
   ];
   
   const recommendationLinks = [
@@ -113,6 +113,7 @@ const NavbarV2 = () => {
     { path: "/reviews", label: "Avis" },
     { path: "/create-kits", label: "Créer Kit" },
     { path: "/contact", label: "Contact" },
+    { path: "/healthyme", label: "healthy me" },
     { path: "/about", label: "À propos" },
   ];
 

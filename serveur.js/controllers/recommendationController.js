@@ -48,32 +48,37 @@ exports.getPersonalRecommendations = async (req, res) => {
   };
   exports.getSmartRecommendations = async (req, res) => {
     try {
-      const userId = req.user.id;
+      const userId = req.user?.id;
+      console.log("✅ Appel reçu sur /smart-recommendations avec userId:", userId);
   
-      // 1. Charger le profil utilisateur (pour le filtre santé)
+      if (!userId) return res.status(401).json({ message: "Utilisateur non authentifié" });
+  
       const user = await User.findById(userId);
-      const healthProfile = user?.preferences?.healthProfile;
+      if (!user) return res.status(404).json({ message: "Utilisateur non trouvé" });
   
-      // 2. Globalement bien notés (score ≥ 0.5)
+      console.log("🧠 Profil utilisateur :", user.preferences);
+  
+      const healthProfile = user?.preferences?.healthProfile;
       let globalFilter = { overallSentimentScore: { $gte: 0.5 } };
   
-      // Ajoute un filtre par tag santé si profil renseigné (ex: "athlete")
       if (healthProfile && healthProfile !== "none") {
-        globalFilter["tags"] = healthProfile; // On suppose que MealKit.tags inclut ["athlete", "diabetic", etc.]
+        globalFilter["tags"] = healthProfile;
       }
   
-      const topRated = await MealKit.find(globalFilter);
+      console.log("🔍 Filtre global :", globalFilter);
   
-      // 3. Avis positifs ou neutres de l'utilisateur (sentiment personnel)
+      const topRated = await MealKit.find(globalFilter);
+      console.log("🥇 Kits bien notés :", topRated.length);
+  
       const personalReviews = await Review.find({
         user: userId,
         sentiment: { $in: ["POSITIVE", "NEUTRAL"] },
       }).populate("mealKit");
   
-      // 4. Extraire les kits aimés
+      console.log("🗣️ Reviews personnelles :", personalReviews.length);
+  
       const personalLiked = personalReviews.map((r) => r.mealKit);
   
-      // 5. Fusionner sans doublons
       const allRecommended = [...topRated];
       personalLiked.forEach((kit) => {
         if (!allRecommended.find((k) => k._id.toString() === kit._id.toString())) {
@@ -82,8 +87,9 @@ exports.getPersonalRecommendations = async (req, res) => {
       });
   
       res.json(allRecommended);
-    } catch (error) {
-      console.error("Erreur recommandations avec filtre santé :", error);
-      res.status(500).json({ message: "Erreur du serveur" });
+    } catch (err) {
+      console.error("❌ Erreur dans getSmartRecommendations:", err);
+      res.status(500).json({ message: "Erreur serveur", error: err.message });
     }
   };
+  

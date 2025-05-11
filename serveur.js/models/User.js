@@ -21,8 +21,9 @@ const userSchema = new mongoose.Schema({
     },
   },
 
-  googleId: { type: String, unique: true, sparse: true },
-  facebookId: { type: String, unique: true },
+ googleId: { type: String, unique: true, sparse: true },
+ facebookId: { type: String, unique: true, sparse: true },
+
   mealKits: [{ type: mongoose.Schema.Types.ObjectId, ref: 'MealKit' }],
   role: {
     type: String,

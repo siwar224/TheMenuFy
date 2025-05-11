@@ -4,6 +4,7 @@ const MealKit = require('../models/MealKit'); // Assurez-vous que le chemin est 
 // Créer un kit repas avec `new` et `save`
 const Ingredient = require('../models/Ingredient'); 
 const User = require("../models/User");
+const Review = require("../models/Review");
 
 
 exports.getMealKitsByUser = async (req, res) => {
@@ -421,8 +422,9 @@ exports.getSmartRecommendations = async (req, res) => {
 
     // Ajouter un filtre par tag selon healthProfile
     if (healthProfile && healthProfile !== "none") {
-      filters.tags = { $in: [healthProfile] }; // Ex: "diabetic", "athlete"
+      globalFilter["tags"] = { $in: [healthProfile] }; // ✅ Corrigé
     }
+    
 
     const matchingKits = await MealKit.find(filters).sort({ overallSentimentScore: -1 });
 

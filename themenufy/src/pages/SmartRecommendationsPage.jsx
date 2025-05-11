@@ -10,6 +10,7 @@ const SmartRecommendationsPage = () => {
       try {
         const token = localStorage.getItem("token");
         const res = await axios.get("http://localhost:5000/api/mealKits/smart-recommendations", {
+
           headers: { Authorization: `Bearer ${token}` },
         });
         setKits(res.data);
