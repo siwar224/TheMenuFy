@@ -13,7 +13,7 @@ const axios = require('axios');
 
 const facebookAuth = async (req, res) => {
   try {
-    console.log('🔵 Requête reçue :', req.body);
+   // console.log('🔵 Requête reçue :', req.body);
 
     const { access_token } = req.body;
 
@@ -28,12 +28,12 @@ const facebookAuth = async (req, res) => {
     );
 
     const { id, name, email, picture } = fbResponse.data;
-    console.log('✅ Données Facebook :', { id, name, email, picture });
+  //  console.log('✅ Données Facebook :', { id, name, email, picture });
 
     // Recherche ou création de l'utilisateur
     let user = await User.findOne({ facebookId: id });
     if (!user) {
-      console.log('🆕 Création d’un nouvel utilisateur Facebook...');
+   //   console.log('🆕 Création d’un nouvel utilisateur Facebook...');
       user = new User({
         name,
         email,
@@ -42,7 +42,7 @@ const facebookAuth = async (req, res) => {
       });
       await user.save();
     } else {
-      console.log('👤 Utilisateur Facebook déjà existant trouvé.');
+  //    console.log('👤 Utilisateur Facebook déjà existant trouvé.');
     }
 
     // Création du token JWT
@@ -104,8 +104,8 @@ requestPasswordReset = async (req, res) => {
     user.resetToken = token;
     user.resetTokenExpiry = Date.now() + 3600000; // 1 hour
 
-    console.log("Generated Token:", token); // Debugging line
-    console.log("User:", user); // Debugging line
+ //   console.log("Generated Token:", token); // Debugging line
+ //   console.log("User:", user); // Debugging line
 
     await user.save();
     await sendResetEmail(email, token);
@@ -119,7 +119,7 @@ requestPasswordReset = async (req, res) => {
 // Step 2: Reset Password
 const resetPassword = async (req, res) => {
   const { token, password  } = req.body; // Ensure newPassword is correctly received
-  console.log("Request Body:", req.body);
+ // console.log("Request Body:", req.body);
 
 
   try {
@@ -194,9 +194,9 @@ setup2FA = async (req, res) => {
 //verify 2FA// Handle 2FA verification
 verify2FA = async (req, res) => {
   try {
-    console.log("User ID:", req.user ? req.user.id : "No user in token");
+   // console.log("User ID:", req.user ? req.user.id : "No user in token");
     const { verificationCode } = req.body;
-    console.log("Verification Code Sent:", verificationCodes[req.user.id]);
+  //  console.log("Verification Code Sent:", verificationCodes[req.user.id]);
 
     // Check if the verification code exists
     if (!verificationCode) {
@@ -231,4 +231,3 @@ verify2FA = async (req, res) => {
 
 
 module.exports = { googleAuth, facebookAuth,requestPasswordReset, resetPassword ,setup2FA,verify2FA};
-

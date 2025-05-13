@@ -32,9 +32,11 @@
     "qrcode": "^1.5.4",
     "serveur": "file:",
     "speakeasy": "^2.0.0",
-    "stripe": "^18.1.0"
+    "stripe": "^18.1.0",
+    "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.9"
+    "nodemon": "^3.1.9",
+    "swagger-autogen": "^2.23.7"
   }
 }

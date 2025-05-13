@@ -451,13 +451,17 @@ const MealKitDetailsPage = () => {
               
               <div className="bg-gradient-to-r from-purple-500/10 to-pink-500/10 p-4 rounded-lg mb-6 border border-white/10">
                 <div className="flex items-center">
-                  <svg className="w-8 h-8 mr-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                  <svg className="w-8 h-8 mr-4 text-white opacity-50" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd"/>
                   </svg>
-                  <div>
-                    <h3 className="font-bold">Kit complet prêt à cuisiner</h3>
-                    <p className="text-sm opacity-80">Tous les ingrédients mesurés et préparés pour vous gagner du temps</p>
-                  </div>
+                  <div className="space-y-2">
+  <h3 className="font-bold text-lg md:text-xl text-gray-900 dark:text-white">
+    Kit complet prêt à cuisiner
+  </h3>
+  <p className="text-base md:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+    Tous les ingrédients pré-mesurés et préparés pour vous faire gagner un temps précieux
+  </p>
+</div>
                 </div>
               </div>
 
@@ -554,166 +558,180 @@ const MealKitDetailsPage = () => {
             </div>
           )}
 
-          {activeTab === 'recipe' && (
-            <div>
-              <h2 className="text-2xl font-bold mb-6" style={{ color: 'white' }}>
-                Étapes de préparation
-              </h2>
+{activeTab === 'recipe' && (
+  <div>
+    <h2 className="text-2xl font-bold mb-6" style={{ color: 'white' }}>
+      Étapes de préparation
+    </h2>
+    
+    {isPurchased(id) ? (
+      <div className="space-y-8">
+        {mealKit.recipeSteps.map((step, index) => (
+          <div key={index} className="flex group mb-6">
+            <div className="flex-shrink-0 mr-4">
+              <div 
+                className="flex items-center justify-center w-10 h-10 rounded-full font-bold transition-all duration-300 group-hover:scale-110"
+                style={{ 
+                  backgroundColor: colors.primary,
+                  color: 'white'
+                }}
+              >
+                {index + 1}
+              </div>
+            </div>
+            
+            <div className="flex-1 pt-1">
+              <p 
+                className="transition-all duration-300 group-hover:translate-x-1 mb-2" 
+                style={{ color: 'white' }}
+              >
+                {step.description}
+              </p>
               
-              {isPurchased(id) ? (
-                <div className="space-y-8">
-                  {mealKit.recipeSteps.map((step, index) => (
-                    <div key={index} className="flex group mb-6">
-                      <div className="flex-shrink-0 mr-4">
-                        <div 
-                          className="flex items-center justify-center w-10 h-10 rounded-full font-bold transition-all duration-300 group-hover:scale-110"
-                          style={{ 
-                            backgroundColor: colors.primary,
-                            color: 'white'
-                          }}
-                        >
-                          {index + 1}
-                        </div>
-                      </div>
-                      
-                      <div className="flex-1 pt-1">
-                        <p 
-                          className="transition-all duration-300 group-hover:translate-x-1 mb-2" 
-                          style={{ color: 'white' }}
-                        >
-                          {step.description}
-                        </p>
+              {step.tips && (
+                <p className="text-sm mb-3" style={{ color: colors.accent }}>
+                  <span className="font-medium">Astuce :</span> {step.tips}
+                </p>
+              )}
+              
+              {step.images && step.images.length > 0 && (
+                <div className="flex flex-wrap gap-4 mt-4">
+                  {step.images.map((img, imgIndex) => (
+                    <div 
+                      key={imgIndex} 
+                      className="relative rounded-lg overflow-hidden w-32 h-32 transition-all duration-300 hover:scale-125 hover:z-10 hover:shadow-xl cursor-zoom-in"
+                      onClick={(e) => {
+                        // Créer une modal pour afficher l'image en grand
+                        const modal = document.createElement('div');
+                        modal.className = 'fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4';
+                        modal.onclick = () => modal.remove();
                         
-                        {step.tips && (
-                          <p className="text-sm mb-3" style={{ color: colors.accent }}>
-                            <span className="font-medium">Astuce :</span> {step.tips}
-                          </p>
-                        )}
+                        const imgElement = document.createElement('img');
+                        imgElement.src = img;
+                        imgElement.className = 'max-w-full max-h-full object-contain';
+                        imgElement.alt = `Étape ${step.step}-${imgIndex + 1}`;
                         
-                        {step.images && step.images.length > 0 && (
-                          <div className="flex flex-wrap gap-2 mt-2">
-                            {step.images.map((img, imgIndex) => (
-                              <div 
-                                key={imgIndex} 
-                                className="relative rounded-lg overflow-hidden w-20 h-20 transition-transform duration-200 hover:scale-105"
-                              >
-                                <img
-                                  src={img}
-                                  alt={`Étape ${step.step}-${imgIndex + 1}`}
-                                  className="w-full h-full object-cover"
-                                  onError={(e) => {
-                                    e.target.src = 'https://via.placeholder.com/100?text=Image+manquante';
-                                  }}
-                                />
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
+                        modal.appendChild(imgElement);
+                        document.body.appendChild(modal);
+                      }}
+                    >
+                      <img
+                        src={img}
+                        alt={`Étape ${step.step}-${imgIndex + 1}`}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          e.target.src = 'https://via.placeholder.com/100?text=Image+manquante';
+                        }}
+                      />
                     </div>
                   ))}
                 </div>
-              ) : (
-                <>
-                  <div className="relative overflow-hidden rounded-xl mb-8" style={{ backgroundColor: `${colors.dark}60` }}>
-                    <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                      <div className="text-center p-6">
-                        <svg className="w-12 h-12 mx-auto mb-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
-                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-                        </svg>
-                        <h3 className="text-xl font-bold mb-2">Découvrez la recette complète</h3>
-                        <p className="mb-4">Accédez aux instructions détaillées avec l'achat du kit</p>
-                        <button 
-                          className="inline-flex items-center px-4 py-2 rounded-lg font-medium"
-                          style={{ backgroundColor: colors.primary, color: 'white' }}
-                          onClick={() => handleBuyWithConfirmation(handleAddToCart)}
-                        >
-                          <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                          </svg>
-                          Acheter pour voir la recette
-                        </button>
-                      </div>
-                    </div>
-                    <div className="aspect-video bg-gray-800 flex items-center justify-center">
-                      <svg className="w-20 h-20 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
-                      </svg>
-                    </div>
-                  </div>
-
-                  <div className="space-y-8">
-                    {mealKit.recipeSteps.slice(0, 2).map((step, index) => (
-                      <div key={index} className="flex group mb-6">
-                        <div className="flex-shrink-0 mr-4">
-                          <div 
-                            className="flex items-center justify-center w-10 h-10 rounded-full font-bold transition-all duration-300 group-hover:scale-110"
-                            style={{ 
-                              backgroundColor: colors.primary,
-                              color: 'white'
-                            }}
-                          >
-                            {index + 1}
-                          </div>
-                        </div>
-                        
-                        <div className="flex-1 pt-1">
-                          <p 
-                            className="transition-all duration-300 group-hover:translate-x-1 mb-2" 
-                            style={{ color: 'white' }}
-                          >
-                            {step.description}
-                          </p>
-                          
-                          {step.tips && (
-                            <p className="text-sm mb-3" style={{ color: colors.accent }}>
-                              <span className="font-medium">Astuce :</span> {step.tips}
-                            </p>
-                          )}
-                          
-                          {step.images && step.images.length > 0 && (
-                            <div className="flex flex-wrap gap-2 mt-2">
-                              {step.images.map((img, imgIndex) => (
-                                <div 
-                                  key={imgIndex} 
-                                  className="relative rounded-lg overflow-hidden w-20 h-20 transition-transform duration-200 hover:scale-105"
-                                >
-                                  <img
-                                    src={img}
-                                    alt={`Étape ${step.step}-${imgIndex + 1}`}
-                                    className="w-full h-full object-cover"
-                                    onError={(e) => {
-                                      e.target.src = 'https://via.placeholder.com/100?text=Image+manquante';
-                                    }}
-                                  />
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                    
-                    <div className="bg-white/5 p-6 rounded-lg text-center border border-dashed border-white/20">
-                      <svg className="w-10 h-10 mx-auto text-yellow-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                      </svg>
-                      <h3 className="text-lg font-bold mb-2">+ {mealKit.recipeSteps.length - 2} étapes supplémentaires</h3>
-                      <p className="mb-4 opacity-80">Débloquez toutes les instructions en achetant le kit</p>
-                      <button 
-                        className="font-medium py-2 px-6 rounded-lg transition-colors"
-                        style={{ backgroundColor: colors.primary, color: 'white' }}
-                        onClick={() => handleBuyWithConfirmation(handleAddToCart)}
-                      >
-                        Acheter maintenant
-                      </button>
-                    </div>
-                  </div>
-                </>
               )}
             </div>
-          )}
+          </div>
+        ))}
+      </div>
+    ) : (
+      <>
 
+        <div className="space-y-8">
+          {mealKit.recipeSteps.slice(0, 2).map((step, index) => (
+            <div key={index} className="flex group mb-6">
+              <div className="flex-shrink-0 mr-4">
+                <div 
+                  className="flex items-center justify-center w-10 h-10 rounded-full font-bold transition-all duration-300 group-hover:scale-110"
+                  style={{ 
+                    backgroundColor: colors.primary,
+                    color: 'white'
+                  }}
+                >
+                  {index + 1}
+                </div>
+              </div>
+              
+              <div className="flex-1 pt-1">
+                <p 
+                  className="transition-all duration-300 group-hover:translate-x-1 mb-2" 
+                  style={{ color: 'white' }}
+                >
+                  {step.description}
+                </p>
+                
+                {step.tips && (
+                  <p className="text-sm mb-3" style={{ color: colors.accent }}>
+                    <span className="font-medium">Astuce :</span> {step.tips}
+                  </p>
+                )}
+                
+                {step.images && step.images.length > 0 && (
+                  <div className="flex flex-wrap gap-4 mt-4">
+                    {step.images.map((img, imgIndex) => (
+                      <div 
+                        key={imgIndex} 
+                        className="relative rounded-lg overflow-hidden w-32 h-32 transition-all duration-300 hover:scale-125 hover:z-10 hover:shadow-xl cursor-zoom-in"
+                        onClick={(e) => {
+                          // Créer une modal pour afficher l'image en grand
+                          const modal = document.createElement('div');
+                          modal.className = 'fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4';
+                          modal.onclick = () => modal.remove();
+                          
+                          const imgElement = document.createElement('img');
+                          imgElement.src = img;
+                          imgElement.className = 'max-w-full max-h-full object-contain';
+                          imgElement.alt = `Étape ${step.step}-${imgIndex + 1}`;
+                          
+                          modal.appendChild(imgElement);
+                          document.body.appendChild(modal);
+                        }}
+                      >
+                        <img
+                          src={img}
+                          alt={`Étape ${step.step}-${imgIndex + 1}`}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.target.src = 'https://via.placeholder.com/100?text=Image+manquante';
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+          <div className="bg-gradient-to-br from-white/10 to-white/5 p-8 rounded-2xl text-center border border-white/10 backdrop-blur-sm shadow-lg">
+  <div className="inline-flex items-center justify-center w-14 h-14 rounded-full mb-4" 
+       style={{ backgroundColor: 'rgba(236, 201, 191, 0.2)' }}> {/* Rose pâle transparent */}
+    <svg className="w-7 h-7" fill="none" stroke="#E5B8B1" viewBox="0 0 24 24" strokeWidth="2">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4"/>
+    </svg>
+  </div>
+  
+  <h3 className="text-xl font-semibold mb-3 bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">
+    + {mealKit.recipeSteps.length - 2} étapes premium
+  </h3>
+  
+  <p className="text-white/70 mb-6 max-w-md mx-auto leading-relaxed">
+    Accédez à l'ensemble du guide culinaire professionnel et toutes les astuces en débloquant ce kit.
+  </p>
+  
+  <button 
+    className="font-medium py-3 px-8 rounded-full transition-all duration-300 hover:scale-105 hover:shadow-lg"
+    style={{ 
+      backgroundColor: '#E5B8B1', // Rose pâle
+      color: '#5C3A37', // Texte bordeaux foncé
+      boxShadow: '0 4px 14px rgba(229, 184, 177, 0.4)'
+    }}
+    onClick={() => handleBuyWithConfirmation(handleAddToCart)}
+  >
+    Débloquer la recette complète
+  </button>
+</div>
+        </div>
+      </>
+    )}
+  </div>
+)}
           {activeTab === 'allergies' && allergies.length > 0 && (
             <div>
               <h2 className="text-2xl font-bold mb-6" style={{ color: 'white' }}>

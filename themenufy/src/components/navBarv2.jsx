@@ -1,8 +1,10 @@
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { Search, User, Menu, X, ChevronDown } from "lucide-react";
 import React, { useState, useEffect } from "react";
+
 const NavbarV2 = () => {
   const [searchTerm, setSearchTerm] = useState("");
+  const [results, setResults] = useState([]);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -11,9 +13,29 @@ const NavbarV2 = () => {
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [profilePicture, setProfilePicture] = useState(null);
   const [user, setUser] = useState(null);
-
   const navigate = useNavigate();
+  useEffect(() => {
+    const fetchUsers = async () => {
+      const token = localStorage.getItem("token");
+      if (!searchTerm.trim()) return setResults([]);
 
+      try {
+        const res = await fetch(`http://localhost:5000/api/users/search?q=${searchTerm}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const data = await res.json();
+        setResults(data);
+      } catch (err) {
+        console.error("Erreur recherche utilisateur:", err);
+      }
+    };
+
+    const delayDebounce = setTimeout(() => {
+      fetchUsers();
+    }, 300); // debounce
+
+    return () => clearTimeout(delayDebounce);
+  }, [searchTerm]);
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10);
     window.addEventListener("scroll", handleScroll);
@@ -98,7 +120,7 @@ const NavbarV2 = () => {
     { path: "/kits-repas", label: "Kits Repas" },
     { path: "/menuPage", label: "Menu" },
     { path: "/cartPage", label: "Panier" },
-    { path: "/event-customization", label: " Personnalisation event" },
+    { path: "/eventCustomization", label: " Personnalisation event" },
   ];
   
   const recommendationLinks = [
@@ -112,6 +134,7 @@ const NavbarV2 = () => {
     { path: "/reviews", label: "Avis" },
     { path: "/create-kits", label: "Créer Kit" },
     { path: "/contact", label: "Contact" },
+    { path: "/healthyme", label: "healthy me" },
     { path: "/about", label: "À propos" },
   ];
 
@@ -223,17 +246,32 @@ const NavbarV2 = () => {
 
       {/* Search and Profile Section */}
       <div className="hidden md:flex items-center space-x-4 w-1/4 justify-end">
-        {/* Search */}
-        <div className="relative">
-          <input
-            type="text"
-            className="bg-white text-black px-4 py-1 rounded-full w-48 focus:outline-none focus:ring-2 focus:ring-[#FA8072] transition-all"
-            placeholder="Search..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-          <Search className="absolute right-3 top-2 text-gray-500" size={20} />
-        </div>
+        {/* Search bar + dropdown results */}
+<div className="relative">
+  <input
+    type="text"
+    className="bg-white text-black px-4 py-1 rounded-full w-48 focus:outline-none focus:ring-2 focus:ring-[#FA8072] transition-all"
+    placeholder="Search users..."
+    value={searchTerm}
+    onChange={(e) => setSearchTerm(e.target.value)}
+  />
+  <Search className="absolute right-3 top-2 text-gray-500" size={20} />
+
+  {results.length > 0 && (
+    <div className="absolute top-12 bg-white border rounded-md shadow-md w-60 z-50">
+      {results.map((user) => (
+        <Link
+          key={user._id}
+          to={`/user/${user._id}`}
+          className="block px-4 py-2 hover:bg-gray-100 text-black"
+          onClick={() => setSearchTerm("")}
+        >
+          {user.firstName} {user.lastName}
+        </Link>
+      ))}
+    </div>
+  )}
+</div>
 
         {/* Profile Menu */}
         <div className="relative" onClick={(e) => e.stopPropagation()}>

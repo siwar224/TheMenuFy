@@ -15,8 +15,8 @@ const ingredientRoutes = require("./routes/ingredientRoutes");
 const mealKitRoutes = require("./routes/mealKitRoutes");
 const personalizedMealRoutes = require('./routes/personalizedMealRoutes');
 const reviews = require("./routes/reviews");
-const dishRoutes = require('./routes/dishRoutes');
-
+const dishRoutes = require("./routes/dishRoutes");
+const orderRoutes = require("./routes/orderRoutes");
 const eventTypeRoutes = require("./routes/eventTypeRoutes"); // adapte le chemin
 const cartRoutes = require('./routes/cartRoutes');
 const eventRoutes = require('./routes/eventRoutes');
@@ -25,7 +25,9 @@ const eventDishRoutes =require('./routes/eventDishRoutes.js');
 const healthProfileRoutes = require('./routes/healthProfileRoutes');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const chatbotRoutes = require('./routes/recipeChatbotroutes');
-
+const path = require("path");
+const swaggerUi = require("swagger-ui-express");
+const swaggerFile = require("./swagger-output.json");
 const app = express();
 
 // CORS Configuration
@@ -89,6 +91,7 @@ passport.deserializeUser((user, done) => {
 });
 
 // Routes
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerFile));
 app.use("/api/mealkits", mealKitRoutes);
 app.use("/api/reviews", reviews);
 app.use("/api/users", userRoutes);
@@ -100,7 +103,8 @@ app.use('/api/recommendations', recommendationsRoutes);
 app.use("/api/review", reviewRoute);
 app.use("/api/event-types", eventTypeRoutes);
 app.use('/api/cart', cartRoutes);
-app.use('/api/dishes', dishRoutes);
+app.use("/api/dishes", dishRoutes); 
+app.use("/api/orders", orderRoutes);
 app.use('/api/eventRoutes', eventRoutes);
 app.use('/api/event-dishes', eventDishRoutes);
 
@@ -108,6 +112,7 @@ app.use('/api/chatbot', chatbotRoutes);
 
 
 app.use('/api/health-profiles', healthProfileRoutes);
+app.use('/api/calculate', calorieRoutes);
 // Google Auth Routes
 app.get("/auth/google", passport.authenticate("google", { scope: ["profile", "email"] }));
 
@@ -276,4 +281,7 @@ app.get("/logout", (req, res) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, () => {
+  console.log(`🚀 Serveur en écoute sur le port ${PORT}`);
+  console.log(`📚 Swagger disponible sur http://localhost:${PORT}/api-docs`);
+});

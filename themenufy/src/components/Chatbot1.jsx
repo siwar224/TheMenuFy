@@ -9,7 +9,7 @@ import {
   StarIcon
 } from '@heroicons/react/24/outline';
 
-export default function Chatbot() {
+export default function Chatbot({ colors }) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
     { 
@@ -21,7 +21,6 @@ export default function Chatbot() {
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef(null);
 
-  // Auto-scroll
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
@@ -62,7 +61,6 @@ export default function Chatbot() {
   const handleSend = async () => {
     if (!inputValue.trim() || isLoading) return;
   
-    // Ajouter le message utilisateur
     const userMessage = { text: inputValue, sender: 'user' };
     setMessages(prev => [...prev, userMessage]);
     setInputValue('');
@@ -90,7 +88,6 @@ export default function Chatbot() {
   };
 
   const RecipeMeta = ({ recipe }) => {
-    // Conversion des valeurs avec fallback
     const prepTime = Number(recipe.preparationTime) || 0;
     const cookTime = Number(recipe.cookingTime) || 0;
     const servings = Number(recipe.servings) || 1;
@@ -98,20 +95,32 @@ export default function Chatbot() {
 
     return (
       <div className="flex flex-wrap gap-2 mt-2 mb-3">
-        <span className="flex items-center px-2 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">
+        <span className="flex items-center px-2 py-1 text-xs rounded-full" style={{ 
+          backgroundColor: `${colors.light}80`, 
+          color: colors.dark 
+        }}>
           <ClockIcon className="h-3 w-3 mr-1" />
           {prepTime + cookTime} min
         </span>
-        <span className="flex items-center px-2 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">
+        <span className="flex items-center px-2 py-1 text-xs rounded-full" style={{ 
+          backgroundColor: `${colors.light}80`, 
+          color: colors.dark 
+        }}>
           <UserGroupIcon className="h-3 w-3 mr-1" />
           {servings} pers.
         </span>
-        <span className="flex items-center px-2 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">
+        <span className="flex items-center px-2 py-1 text-xs rounded-full" style={{ 
+          backgroundColor: `${colors.light}80`, 
+          color: colors.dark 
+        }}>
           <StarIcon className="h-3 w-3 mr-1" />
           {Array.from({length: difficulty}).map((_,i) => '★').join('')}
         </span>
         {recipe.price && (
-          <span className="flex items-center px-2 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">
+          <span className="flex items-center px-2 py-1 text-xs rounded-full" style={{ 
+            backgroundColor: `${colors.light}80`, 
+            color: colors.dark 
+          }}>
             €{recipe.price.toFixed(2)}
           </span>
         )}
@@ -119,76 +128,94 @@ export default function Chatbot() {
     );
   };
 
-  RecipeMeta.propTypes = {
-    recipe: PropTypes.shape({
-      preparationTime: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-      cookingTime: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-      servings: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-      difficulty: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-      price: PropTypes.number,
-      name: PropTypes.string,
-      description: PropTypes.string,
-      image: PropTypes.string,
-    }).isRequired
-  };
-
   return (
     <div className="fixed bottom-6 right-6 z-50">
       {isOpen ? (
-        <div className="w-96 h-[32rem] bg-white rounded-lg shadow-xl flex flex-col border border-gray-200">
-          {/* Header */}
-          <div className="bg-indigo-600 text-white p-4 rounded-t-lg flex justify-between items-center">
+        <div className="w-96 h-[32rem] bg-white/90 backdrop-blur-md rounded-lg shadow-xl flex flex-col border" style={{ 
+          borderColor: colors.light,
+          boxShadow: `0 10px 25px -5px ${colors.light}50`
+        }}>
+          {/* Header avec votre couleur primaire */}
+          <div className="p-4 rounded-t-lg flex justify-between items-center" style={{ 
+            backgroundColor: colors.primary,
+            color: 'white'
+          }}>
             <h3 className="font-semibold text-lg">Assistant Culinaire</h3>
             <button 
               onClick={() => setIsOpen(false)}
-              className="p-1 rounded-full hover:bg-indigo-700 transition"
+              className="p-1 rounded-full hover:bg-white/10 transition"
               aria-label="Fermer le chat"
             >
               <XMarkIcon className="h-5 w-5" />
             </button>
           </div>
 
-          {/* Messages */}
+          {/* Messages avec effet blur */}
           <div className="flex-1 p-4 overflow-y-auto space-y-4">
             {messages.map((message, index) => (
               <div key={index} className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[85%] rounded-xl p-4 ${message.sender === 'user' 
-                  ? 'bg-indigo-100 text-indigo-900 rounded-br-none' 
-                  : 'bg-white border border-gray-200 rounded-bl-none shadow-sm'}`}
+                <div 
+                  className={`max-w-[85%] rounded-xl p-4 ${message.sender === 'user' 
+                    ? 'rounded-br-none' 
+                    : 'bg-white/70 border rounded-bl-none'}`}
+                  style={{
+                    backgroundColor: message.sender === 'user' 
+                      ? `${colors.primary}20` 
+                      : 'rgba(255, 255, 255, 0.7)',
+                    borderColor: colors.light,
+                    color: message.sender === 'user' ? colors.dark : colors.dark
+                  }}
                 >
-                  {/* Affichage de la recette */}
                   {message.recipe && (
                     <>
-                      <h3 className="text-lg font-bold text-gray-900">{message.recipe.name}</h3>
+                      <h3 className="text-lg font-bold" style={{ color: colors.primary }}>
+                        {message.recipe.name}
+                      </h3>
                       {message.recipe.image && (
                         <img 
                           src={message.recipe.image} 
                           alt={message.recipe.name}
                           className="w-full h-48 object-cover rounded-lg mt-2"
+                          style={{ borderColor: colors.light }}
                           onError={(e) => e.target.style.display = 'none'}
                         />
                       )}
-                      <p className="text-gray-600 text-sm mt-2">{message.recipe.description}</p>
+                      <p className="text-sm mt-2" style={{ color: colors.dark }}>
+                        {message.recipe.description}
+                      </p>
                       <RecipeMeta recipe={message.recipe} />
                     </>
                   )}
 
-                  <p className="whitespace-pre-wrap">{message.text}</p>
+                  <p className="whitespace-pre-wrap" style={{ color: colors.dark }}>
+                    {message.text}
+                  </p>
 
-                  {/* Étapes */}
                   {message.steps && (
                     <div className="mt-4">
-                      <h4 className="font-semibold text-gray-900 mb-2">Préparation :</h4>
+                      <h4 className="font-semibold mb-2" style={{ color: colors.primary }}>
+                        Préparation :
+                      </h4>
                       <ol className="space-y-2">
                         {message.steps.map((step, i) => (
                           <li key={i} className="flex">
-                            <span className="bg-indigo-100 text-indigo-800 h-6 w-6 flex items-center justify-center rounded-full mr-2 flex-shrink-0">
+                            <span 
+                              className="h-6 w-6 flex items-center justify-center rounded-full mr-2 flex-shrink-0"
+                              style={{ 
+                                backgroundColor: `${colors.primary}20`,
+                                color: colors.primary
+                              }}
+                            >
                               {step.stepNumber || i+1}
                             </span>
                             <div>
-                              <p className="flex-1">{step.description}</p>
+                              <p className="flex-1" style={{ color: colors.dark }}>
+                                {step.description}
+                              </p>
                               {step.tips && (
-                                <p className="text-xs text-gray-500 mt-1 italic">💡 {step.tips}</p>
+                                <p className="text-xs mt-1 italic" style={{ color: colors.secondary }}>
+                                  💡 {step.tips}
+                                </p>
                               )}
                             </div>
                           </li>
@@ -201,11 +228,18 @@ export default function Chatbot() {
             ))}
             {isLoading && (
               <div className="flex justify-start">
-                <div className="bg-gray-100 p-3 rounded-lg">
+                <div className="p-3 rounded-lg" style={{ backgroundColor: colors.light }}>
                   <div className="flex space-x-2">
-                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce delay-100"></div>
-                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce delay-200"></div>
+                    {[...Array(3)].map((_, i) => (
+                      <div 
+                        key={i}
+                        className="w-2 h-2 rounded-full animate-bounce"
+                        style={{ 
+                          backgroundColor: colors.primary,
+                          animationDelay: `${i * 100}ms` 
+                        }}
+                      ></div>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -213,8 +247,11 @@ export default function Chatbot() {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Input */}
-          <div className="p-3 border-t border-gray-200 bg-gray-50">
+          {/* Input area */}
+          <div className="p-3 border-t" style={{ 
+            borderColor: colors.light,
+            backgroundColor: `${colors.light}20`
+          }}>
             <div className="flex gap-2">
               <input
                 type="text"
@@ -222,13 +259,22 @@ export default function Chatbot() {
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                 placeholder="Posez votre question..."
-                className="flex-1 p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="flex-1 p-2 border rounded-lg focus:outline-none"
+                style={{
+                  borderColor: colors.light,
+                  backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                  color: colors.dark
+                }}
                 disabled={isLoading}
               />
               <button
                 onClick={handleSend}
                 disabled={!inputValue.trim() || isLoading}
-                className="p-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:bg-indigo-300 transition flex-shrink-0"
+                className="p-2 text-white rounded-lg transition flex-shrink-0"
+                style={{
+                  backgroundColor: colors.primary,
+                  opacity: (!inputValue.trim() || isLoading) ? 0.5 : 1
+                }}
                 aria-label="Envoyer le message"
               >
                 <PaperAirplaneIcon className="h-5 w-5" />
@@ -239,7 +285,12 @@ export default function Chatbot() {
       ) : (
         <button
           onClick={() => setIsOpen(true)}
-          className="p-4 bg-indigo-600 text-white rounded-full shadow-lg hover:bg-indigo-700 transition animate-bounce"
+          className="p-4 rounded-full shadow-lg transition hover:scale-105"
+          style={{
+            backgroundColor: colors.primary,
+            color: 'white',
+            boxShadow: `0 4px 14px ${colors.primary}50`
+          }}
           aria-label="Ouvrir le chat"
         >
           <ChatBubbleOvalLeftIcon className="h-6 w-6" />
@@ -248,3 +299,30 @@ export default function Chatbot() {
     </div>
   );
 }
+
+Chatbot.propTypes = {
+  colors: PropTypes.shape({
+    primary: PropTypes.string.isRequired,
+    secondary: PropTypes.string.isRequired,
+    light: PropTypes.string.isRequired,
+    dark: PropTypes.string.isRequired,
+    success: PropTypes.string.isRequired
+  }).isRequired
+};
+Chatbot.defaultProps = {
+  colors: {
+    primary: '#FF6B6B',   // Couleur primaire (rouge corail)
+    secondary: '#4ECDC4', // Couleur secondaire (turquoise)
+    light: '#F7FFF7',     // Couleur light (blanc cassé)
+    dark: '#292F36',      // Couleur dark (noir bleuté)
+    success: '#6BCB77'    // Couleur success (vert)
+  }
+};Chatbot.defaultProps = {
+    colors: {
+      primary: '#FF6B6B',   // Couleur primaire (rouge corail)
+      secondary: '#4ECDC4', // Couleur secondaire (turquoise)
+      light: '#F7FFF7',     // Couleur light (blanc cassé)
+      dark: '#292F36',      // Couleur dark (noir bleuté)
+      success: '#6BCB77'    // Couleur success (vert)
+    }
+  };

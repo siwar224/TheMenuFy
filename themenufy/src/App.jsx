@@ -45,7 +45,9 @@ import EventTest from "./pages/EventTest";
 import CheckoutPage from './pages/CheckoutPage'; // Import ajouté
 import ConfirmationPage from './pages/ConfirmationPage'; 
 import Chatbot from './components/Chatbot'; 
-
+import AjouterDish  from "./pages/AjouterDish";
+import Panier  from "./pages/Panier";
+import DishesPage  from "./pages/DishesPage";
 import { Elements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
 const stripePromise = loadStripe("pk_test_51RN2UyQOBOPp3En8svtCwPQZmj00Uji50iSLEMaflctMuEidP3ibLJgiGCoP8MuNO5frkAVvJvGJC4ch47kw6rgg001KsBQqOP");
@@ -117,6 +119,9 @@ const App = () => {
           <Route path="/aboutus" element={<AboutUs />} />
           <Route path="/cartpage" element={<CartPage />} />
           <Route path="/panier" element={<CartPage />} />
+            <Route path="/AjouterDish" element={<AjouterDish />} />
+  <Route path="/dishes" element={<DishesPage />} />
+  <Route path="/panier1" element={<Panier />} />
         <Route path="/checkout" element={<CheckoutPage />} /> {/* Route ajoutée */}
         <Route path="/confirmation" element={<ConfirmationPage />} />
           {/* Protected Routes - Only accessible when logged in */}
@@ -134,7 +139,7 @@ const App = () => {
           <Route path="/ManageMealKitsPage" element={<ProtectedRoute><ManageMealKitsPage /></ProtectedRoute>} />
           <Route path="/connectWithFB" element={<ProtectedRoute><ConnectWithFB /></ProtectedRoute>} />
           <Route path="/user-orders" element={<ProtectedRoute><UserOrders /></ProtectedRoute>} />
-          <Route path="/calories-result" element={<ProtectedRoute><CaloriesResult /></ProtectedRoute>} />
+          <Route path="/result" element={<ProtectedRoute><CaloriesResult /></ProtectedRoute>} />
 
           {/* Admin/Superadmin Routes */}
           <Route path="/admin" element={<ProtectedRoute>{/* <AdminDashboard /> */}</ProtectedRoute>} />

@@ -1,6 +1,6 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
-const dishController = require("../controllers/dishController");
+const dishController = require('../controllers/dishController');
 const { protect } = require("../middleware/authMiddleware");
 
 router.get("/", dishController.getAllDishes);
