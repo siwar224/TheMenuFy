@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Google Auth Test</title>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script>
+      function handleCredentialResponse(response) {
+        console.log("Credential Token :", response.credential);
+        // 👉 Affiche le token dans la console pour que tu le copies
+        document.getElementById("token").innerText = response.credential;
+      }
+
+      window.onload = function () {
+        google.accounts.id.initialize({
+          client_id: "73030137458-e3umpdql28vefjin9nsiaif90sni076m.apps.googleusercontent.com", // ⚠️ remplace ici par ton vrai Google client ID
+          callback: handleCredentialResponse,
+        });
+
+        google.accounts.id.renderButton(
+          document.getElementById("buttonDiv"),
+          { theme: "outline", size: "large" } // style du bouton
+        );
+
+        google.accounts.id.prompt(); // auto-popup
+      };
+    </script>
+  </head>
+  <body>
+    <h2>Test Google Login</h2>
+    <div id="buttonDiv"></div>
+    <p><strong>Token :</strong> <span id="token"></span></p>
+  </body>
+</html>
