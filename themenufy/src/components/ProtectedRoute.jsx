@@ -1,17 +1,14 @@
-import { Navigate, Outlet } from "react-router-dom";
+// src/components/ProtectedRoute.jsx
+import { Navigate } from "react-router-dom";
 
-const ProtectedRoute = ({ requiredRole }) => {
-  const { user } = useAuth(); // Assuming you have a context to store user data
+const ProtectedRoute = ({ children }) => {
+  const user = localStorage.getItem("token"); // or however you store auth
 
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
-  if (user.role !== requiredRole) {
-    return <Navigate to="/unauthorized" replace />;
-  }
-
-  return <Outlet />;
+  return children;
 };
 
 export default ProtectedRoute;

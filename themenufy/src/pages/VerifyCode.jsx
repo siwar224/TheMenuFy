@@ -60,7 +60,6 @@ function VerifyCode() {
           </form>
         </BlurContainer>
       </main>
-      <Footer />
     </div>
   );
 }

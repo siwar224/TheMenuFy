@@ -1,9 +1,8 @@
 import React, { useState } from "react";
-import axios from "axios";
+import { useNavigate } from "react-router-dom";
 import Button from "../components/button";
-import Footer from "../components/footer";
 import GoogleAuthButton from "../components/GoogleAuthButton";
-import BlurContainer from "../components/blurContainer";
+import FacebookAuthButton from "../components/FacebookAuthButton";
 
 function Register() {
   const [formData, setFormData] = useState({
@@ -16,6 +15,7 @@ function Register() {
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -30,10 +30,9 @@ function Register() {
     setError("");
     setSuccess("");
 
-    // Split fullName into firstName and lastName
     const nameParts = formData.fullName.trim().split(" ");
     const firstName = nameParts[0] || "";
-    const lastName = nameParts.slice(1).join(" ") || "Unknown"; // If no last name, default to "Unknown"
+    const lastName = nameParts.slice(1).join(" ") || "Unknown";
 
     if (!firstName || lastName === "Unknown") {
       setError("Please enter both first and last name.");
@@ -60,6 +59,7 @@ function Register() {
 
       setSuccess("Account created successfully!");
       localStorage.setItem("token", res.data.token);
+      navigate("/login");
     } catch (err) {
       setError(err.response?.data?.message || "Something went wrong.");
     }
@@ -67,162 +67,159 @@ function Register() {
 
   return (
     <div className="flex flex-col min-h-screen">
-    {/* Background */}
-    <div
-      className="absolute inset-0 bg-cover bg-center bg-no-repeat -z-10"
-      style={{
-        backgroundImage: "url('/login1.jpg')",
-        boxShadow: "inset 0 0 0 2000px rgba(0, 0, 0, 0.3)",
-      }}
-    />
-  
-    {/* Main Content */}
-    <main className="relative flex-grow flex justify-start">
-      {/* Formulaire avec largeur augmentée */}
-      <div
-        className="min-h-screen bg-white/ backdrop-blur-lg px-10 py-10 relative"
-        style={{
-          width: '50%', // Largeur augmentée du formulaire
-          clipPath: "polygon(0% 0%, 80% 0%, 100% 100%, 0% 100%)",
-          zIndex: 20, // Assurez-vous que le formulaire est devant les éléments de texte
-        }}
-      >
-  <h1 className="text-3xl font-bold text-white mb-10 text-center mx-auto" style={{ marginLeft: '-60px' }}>
-  Create an account
-</h1>
+      {/* Background Image */}
+      <div className="absolute inset-0 bg-cover bg-center bg-no-repeat -z-10">
+        <img 
+          src="/login1.jpg" 
+          alt="Background" 
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+      </div>
 
+      {/* Main Content */}
+      <main className="relative flex-grow flex items-center justify-center pt-12 pb-8 px-2 sm:px-4 lg:px-6">
+        <div className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-white/20 backdrop-blur-md shadow-xl flex flex-col gap-4">
+          <div className="flex flex-col items-center space-y-4">
+            <h1 className="text-2xl font-semibold text-white pt-2 mb-3">
+              Create an Account
+            </h1>
 
+            {/* Display Error and Success Messages */}
+            {error && (
+              <p className="text-red-500 text-center w-full text-sm">{error}</p>
+            )}
+            {success && (
+              <p className="text-green-500 text-center w-full text-sm">
+                {success}
+              </p>
+            )}
 
+            {/* Register Form */}
+            <form className="w-full space-y-4" onSubmit={handleSubmit}>
+              <div className="space-y-4">
+                {/* Full Name Input */}
+                <div>
+                  <label className="block text-white text-sm font-medium mb-2">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    name="fullName"
+                    value={formData.fullName}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2 bg-white/10 border border-gray-300/30 rounded-lg focus:ring-red-400 focus:border-red-400 text-white placeholder-gray-100 text-sm"
+                    placeholder="Enter your full name"
+                    required
+                  />
+                </div>
 
-        {error && <p className="text-red-500 mb-4 text-center">{error}</p>}
-        {success && <p className="text-green-500 mb-4 text-center">{success}</p>}
-  
-        {/* Formulaire */}
-        <form className="space-y-5" onSubmit={handleSubmit}>
-          {/* Full Name */}
-          <div className="flex flex-col items-start max-w-md ml-10">
-            <label className="text-white text-sm font-medium mb-1 text-left">
-              Full Name
-            </label>
-            <input
-              type="text"
-              name="fullName"
-              className="w-full p-3 rounded border border-white/30 bg-white/10 backdrop-blur-md text-white placeholder-white/60 focus:ring-2 focus:ring-white/60"
-              placeholder="Enter your full name"
-              value={formData.fullName}
-              onChange={handleChange}
-              required
-            />
+                {/* Email Input */}
+                <div>
+                  <label className="block text-white text-sm font-medium mb-2">
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2 bg-white/10 border border-gray-300/30 rounded-lg focus:ring-red-400 focus:border-red-400 text-white placeholder-gray-100 text-sm"
+                    placeholder="Enter your email"
+                    required
+                  />
+                </div>
+
+                {/* Password Input */}
+                <div>
+                  <label className="block text-white text-sm font-medium mb-2">
+                    Password
+                  </label>
+                  <input
+                    type="password"
+                    name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2 bg-white/10 border border-gray-300/30 rounded-lg focus:ring-red-400 focus:border-red-400 text-white placeholder-gray-100 text-sm"
+                    placeholder="Create your password"
+                    required
+                  />
+                </div>
+
+                {/* Confirm Password Input */}
+                <div>
+                  <label className="block text-white text-sm font-medium mb-2">
+                    Confirm Password
+                  </label>
+                  <input
+                    type="password"
+                    name="confirmPassword"
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2 bg-white/10 border border-gray-300/30 rounded-lg focus:ring-red-400 focus:border-red-400 text-white placeholder-gray-100 text-sm"
+                    placeholder="Confirm your password"
+                    required
+                  />
+                </div>
+
+                {/* Checkbox Terms */}
+                <div className="flex items-center justify-between pt-2">
+                  <div className="flex items-center">
+                    <input
+                      id="terms"
+                      type="checkbox"
+                      name="termsAccepted"
+                      className="h-4 w-4 text-red-400"
+                      checked={formData.termsAccepted}
+                      onChange={handleChange}
+                    />
+                    <label htmlFor="terms" className="ml-2 text-sm text-white">
+                      I agree to the{" "}
+                      <a
+                        href="#"
+                        className="text-red-400 hover:text-red-500"
+                      >
+                        Terms and Conditions
+                      </a>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              {/* Submit Button */}
+              <Button
+                className="w-full text-white font-semibold py-2 rounded-lg hover:bg-customSalmon/80 transition"
+                type="submit"
+              >
+                Create Account
+              </Button>
+            </form>
+
+            {/* Google and Facebook Auth */}
+            <div className="text-center text-white text-sm">
+              <p className="mb-2">Or sign up using</p>
+              <div className="flex justify-center">
+                <GoogleAuthButton className="w-10 h-10 p-2 bg-white rounded-full shadow-lg mx-1" />
+                <FacebookAuthButton className="w-10 h-10 p-2 bg-white rounded-full shadow-lg mx-1" />
+              </div>
+            </div>
           </div>
-  
-          {/* Email */}
-          <div className="flex flex-col items-start max-w-md ml-10">
-            <label className="text-white text-sm font-medium mb-1 text-left">
-              Email
-            </label>
-            <input
-              type="email"
-              name="email"
-              className="w-full p-3 rounded border border-white/30 bg-white/10 backdrop-blur-md text-white placeholder-white/60 focus:ring-2 focus:ring-white/60"
-              placeholder="Enter your email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-            />
-          </div>
-  
-          {/* Password */}
-          <div className="flex flex-col items-start max-w-md ml-10">
-            <label className="text-white text-sm font-medium mb-1 text-left">
-              Password
-            </label>
-            <input
-              type="password"
-              name="password"
-              className="w-full p-3 rounded border border-white/30 bg-white/10 backdrop-blur-md text-white placeholder-white/60 focus:ring-2 focus:ring-white/60"
-              placeholder="Create a password"
-              value={formData.password}
-              onChange={handleChange}
-              required
-            />
-          </div>
-  
-          {/* Confirm Password */}
-          <div className="flex flex-col items-start max-w-md ml-10">
-            <label className="text-white text-sm font-medium mb-1 text-left">
-              Confirm Password
-            </label>
-            <input
-              type="password"
-              name="confirmPassword"
-              className="w-full p-3 rounded border border-white/30 bg-white/10 backdrop-blur-md text-white placeholder-white/60 focus:ring-2 focus:ring-white/60"
-              placeholder="Confirm your password"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-              required
-            />
-          </div>
-  
-          {/* Checkbox Terms */}
-          <div className="flex items-center max-w-md ml-10">
-            <input
-              id="terms"
-              type="checkbox"
-              name="termsAccepted"
-              className="h-4 w-4 text-yellow-500 focus:ring-yellow-500"
-              checked={formData.termsAccepted}
-              onChange={handleChange}
-            />
-            <label htmlFor="terms" className="ml-2 text-sm text-white">
-              I agree to the{" "}
-              <a href="#" className="text-yellow-500 hover:text-yellow-400">
-                Terms and Conditions
-              </a>
-            </label>
-          </div>
-  
-          {/* Bouton légèrement décalé vers la gauche */}
-          <div className="flex justify-start ml-10">
-            <Button className="w-full max-w-md bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-3 rounded transition">
-              Create Account
-            </Button>
-          </div>
-  
-          {/* Lien vers connexion */}
-          <div className="flex items-start mt-4 ml-10">
-            <span className="text-white">Already have an account? </span>
-            <a href="/login" className="text-yellow-500 hover:text-yellow-400 font-medium ml-2">
+
+          {/* Login Link */}
+          <div className="text-center">
+            <span className="text-white text-sm">
+              Already have an account?{" "}
+            </span>
+            <a
+              href="/login"
+              className="text-red-400 hover:text-red-500 font-medium text-sm"
+            >
               Sign in
             </a>
           </div>
-        </form>
-      </div>
-    </main>
-  
-   {/* Partie avec le texte stylisé et titre */}
-   <div className="absolute inset-0 flex justify-end items-center bg-transparent z-10">
-  {/* Conteneur pour le texte avec une largeur de 50% */}
-  <div className="flex flex-col justify-center items-center text-center w-1/2 pr-30">
-    {/* Titre "The Menufy" avec un espacement large et un effet fluide */}
-    <h1 className="text-6xl font-extrabold text-white transform motion-safe:animate-slide-in-right mb-2 leading-tight" style={{ fontFamily: "'Indie Flower', cursive" }}>
-      The Menufy
-    </h1>
-
-
-    {/* Description avec marges et style moderne */}
-    <p className="text-lg text-white transform motion-safe:animate-slide-in-right" style={{ fontFamily: "'Marker Felt', cursive" }}>
-      Sign up now to explore our healthy, personalized meal kits tailored to your needs!
-    </p>
-  </div>
-</div>
-
-
-  
-    {/* Pied de page */}
-    <Footer />
-  </div>
-  
-  
+        </div>
+      </main>
+    </div>
   );
 }
 

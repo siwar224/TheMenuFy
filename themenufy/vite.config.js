@@ -11,4 +11,7 @@ export default defineConfig({
       'localhost', 
     ],
   },
+  css: {
+    postcss: './postcss.config.js',  // Ajoutez cette ligne si elle manque
+  },
 });

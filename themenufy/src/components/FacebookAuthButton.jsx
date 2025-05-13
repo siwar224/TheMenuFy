@@ -1,65 +1,86 @@
-import React, { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { FaFacebook } from "react-icons/fa"; // Tu peux aussi changer cette ligne avec d'autres icônes si besoin
+import { useState } from "react";
+import { useNavigate } from "react-router-dom"; // Remplacer useHistory par useNavigate
+import { LoginSocialFacebook } from "reactjs-social-login";
 
-const FacebookAuthButton = () => {
-  const navigate = useNavigate();
+function FacebookAuthButton() {
+  const [profile, setProfile] = useState(null);
+  const navigate = useNavigate(); // Utiliser useNavigate pour la redirection
 
-  useEffect(() => {
-    /* Charger le SDK Facebook */
-    window.fbAsyncInit = function () {
-      window.FB.init({
-        appId: "TON_APP_ID", // Remplace par ton App ID Facebook
-        cookie: true,
-        xfbml: true,
-        version: "v12.0",
-      });
-    };
+  // Fonction pour gérer la connexion Facebook
+  const handleLoginSuccess = async (response) => {
+    console.log("Facebook login response:", response);
+    
+    if (response && response.data) {
+      console.log("User data:", response.data);
+      setProfile(response.data);
 
-    const script = document.createElement("script");
-    script.src = "https://connect.facebook.net/en_US/sdk.js";
-    script.async = true;
-    script.defer = true;
-    document.body.appendChild(script);
+      const facebookAccessToken = response.data.accessToken;
 
-    return () => {
-      document.body.removeChild(script);
-    };
-  }, []);
+      try {
+        // Envoie du token d'accès au backend pour la validation et l'enregistrement
+        const res = await fetch('http://localhost:5000/api/users/facebook', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            access_token: facebookAccessToken,
+          }),
+        });
 
-  const handleFacebookLogin = () => {
-    window.FB.login(
-      (response) => {
-        if (response.authResponse) {
-          fetch("http://localhost:5000/api/users/facebook", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ accessToken: response.authResponse.accessToken }),
-          })
-            .then((res) => res.json())
-            .then((data) => {
-              localStorage.setItem("token", data.token);
-              navigate("/profilePage");
-            })
-            .catch((error) => console.error("Facebook authentication error:", error));
+        // Vérifie si la réponse est bien en JSON
+        if (!res.ok) {
+          throw new Error('Failed to authenticate with backend');
         }
-      },
-      { scope: "public_profile,email" }
-    );
+
+        const data = await res.json();
+        console.log('Backend response:', data);
+
+        if (data.token && data.user) {
+          // Stocker le token si nécessaire, par exemple dans localStorage
+          localStorage.setItem('authToken', data.token);
+          // Redirige vers la page d'accueil après une connexion réussie
+          navigate("/");
+        } else {
+          console.log('Error during backend authentication');
+          alert("There was an issue during the authentication process. Please try again.");
+        }
+      } catch (error) {
+        console.error('Error during authentication:', error);
+        alert("Error during authentication. Please try again.");
+      }
+    } else {
+      console.log("Response does not contain user data.");
+      alert("Facebook response is missing user data.");
+    }
   };
 
   return (
-    <div className="w-full flex justify-center my-4">
-      <button
-        onClick={handleFacebookLogin}
-        className="flex items-center justify-center w-10 h-10 rounded-full bg-transparent hover:bg-gray-200"
-      >
-        <FaFacebook size={20} className="text-blue-600" />
-      </button>
+    <div className="justify-center items-center text-center">
+      {!profile ? (
+        <LoginSocialFacebook
+          appId="4141515076170211" // Remplace "appId" par ton ID d'application Facebook
+          onResolve={handleLoginSuccess} // Gère la connexion et la redirection
+          onReject={(error) => {
+            console.log("Error during Facebook login:", error);
+            alert("Error during Facebook login. Please try again.");
+          }}
+        >
+          <button
+            className="bg-transparent border-0 rounded-full p-2 hover:bg-white/10 transition"
+            title="Sign in with Facebook"
+          >
+            <img src="/facebook-icon.png" alt="Facebook" className="w-6 h-6" />
+          </button>
+        </LoginSocialFacebook>
+      ) : (
+        <div>
+          <p>Welcome, {profile.name}</p>
+          <button onClick={() => setProfile(null)}>Logout</button>
+        </div>
+      )}
     </div>
   );
-};
+}
 
 export default FacebookAuthButton;

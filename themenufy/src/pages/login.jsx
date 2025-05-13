@@ -1,196 +1,286 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaGoogle, FaFacebook } from "react-icons/fa"; // Import icons
 import Button from "../components/button";
 import Footer from "../components/footer";
 import GoogleAuthButton from "../components/GoogleAuthButton";
 import FacebookAuthButton from "../components/FacebookAuthButton";
+import { motion } from "framer-motion";
+import { FaUser, FaLock, FaShieldAlt, FaEnvelope } from "react-icons/fa";
+
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [token, setToken] = useState(""); // 2FA Code
-  const [show2FA, setShow2FA] = useState(false); // Show 2FA input if required
-  const [error, setError] = useState(""); 
-  const navigate = useNavigate(); 
+  const [token, setToken] = useState("");
+  const [show2FA, setShow2FA] = useState(false);
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
+  
+  // Animation variants
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: { 
+      opacity: 1,
+      transition: { staggerChildren: 0.1, delayChildren: 0.3 }
+    }
+  };
+  
+  const itemVariants = {
+    hidden: { y: 20, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: { type: "spring", stiffness: 100 }
+    }
+  };
 
-
-  // Handle login
+  // Handle normal login submit
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-
+    setIsLoading(true);
+    
     try {
       const response = await fetch("http://localhost:5000/api/users/login", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password, token: token || undefined }),
       });
-
       const data = await response.json();
-
+      
       if (response.ok) {
-        
+        localStorage.setItem("user", JSON.stringify(data.user));
         localStorage.setItem("token", data.token);
-        localStorage.setItem("role", data.user.role);
-
-        // Redirect based on role
-        if (data.user.role === "admin") {
-          navigate("/admin");
-        } else if (data.user.role === "superadmin") {
-          navigate("/superadmin");
-        } else {
-          navigate("/");
-        }
+        
+        // Animate success before navigation
+        await new Promise(resolve => setTimeout(resolve, 500));
+        navigate("/landingpage");
       } else if (data.message === "2FA code required") {
-        setShow2FA(true); // Show 2FA input field
+        setShow2FA(true);
       } else {
         setError(data.message || "Login failed");
       }
     } catch (err) {
       setError("Server error, please try again later.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
+  // Handle Google login callback
+  const handleGoogleLogin = async (response) => {
+    if (response.credential) {
+      const { credential } = response;
+      try {
+        const res = await fetch("http://localhost:5000/api/users/google-login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: credential }),
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          localStorage.setItem("user", JSON.stringify(data.user));
+          localStorage.setItem("token", data.token);
+          
+          // Animate success before navigation
+          await new Promise(resolve => setTimeout(resolve, 500));
+          navigate("/landingpage");
+        } else {
+          setError(data.message || "Google login failed");
+        }
+      } catch (err) {
+        setError("Server error, please try again later.");
+      }
+    }
+  };
+
+  useEffect(() => {
+    /* Assuming you're using a library like 'google.accounts.id' to handle Google login, you can initialize the button here */
+    window.google.accounts.id.initialize({
+      client_id: "YOUR_GOOGLE_CLIENT_ID",
+      callback: handleGoogleLogin,
+    });
+    window.google.accounts.id.renderButton(document.getElementById("google-login-button"), {
+      theme: "outline",
+      size: "large",
+    });
+  }, []);
+
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* Background Image */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat -z-10"
-        style={{
-          backgroundImage: "url('/login1.jpg')",
-          boxShadow: "inset 0 0 0 2000px rgba(0, 0, 0, 0.3)",
-        }}
-      />
+    <div className="flex flex-col min-h-screen items-center justify-center px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      {/* Animated background */}
+      <div className="absolute inset-0 bg-cover bg-center bg-no-repeat -z-10">
+        <img 
+          src="/login1.jpg" 
+          alt="Background" 
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+      </div>
 
-      {/* Main Content */}
-      <main className="relative flex-grow flex items-center justify-center py-6 px-4 sm:px-6 lg:px-20">
-      <div className="w-full max-w-md sm:w-[480px] sm:h-[600px] p-10 rounded-2xl bg-white/10 backdrop-blur-lg mr-0 sm:mr-10 flex flex-col justify-between">
-          <div className="flex flex-col items-center space-y-6">
-           
-          {/* Title */}
-{/* Title */}
-<h1 className="text-3xl font-bold text-white pt-4 mb-8">Sign In</h1>
+      {/* Login Form */}
+      <motion.div 
+        className="w-full max-w-sm sm:max-w-md bg-white/10 backdrop-blur-lg p-8 rounded-2xl shadow-xl border border-white/20"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+      >
+        <motion.div 
+          className="flex flex-col items-center mb-6"
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          <motion.img 
+            src="/logo.png" 
+            alt="Logo" 
+            className="w-20 h-20 mb-2" 
+            variants={itemVariants}
+            whileHover={{ scale: 1.1 }}
+          />
+          <motion.h1 
+            className="text-3xl font-bold text-white mb-2"
+            variants={itemVariants}
+          >
+            Welcome Back
+          </motion.h1>
+          <motion.p 
+            className="text-white/80 text-sm"
+            variants={itemVariants}
+          >
+            Sign in to continue to your account
+          </motion.p>
+        </motion.div>
 
-{/* Petit titre explicatif */}
+        {error && (
+          <motion.div 
+            className="bg-red-500/20 border border-red-500 text-red-100 px-4 py-3 rounded mb-4 text-sm"
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+          >
+            {error}
+          </motion.div>
+        )}
 
+        <form className="space-y-4" onSubmit={handleSubmit}>
+          <motion.div variants={itemVariants}>
+            <label className="block text-white text-sm mb-2 flex items-center">
+              <FaEnvelope className="mr-2" /> Email
+            </label>
+            <div className="relative">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-4 py-3 pl-10 rounded-lg bg-white/10 text-white border border-white/20 placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-salmon-500 focus:border-transparent transition-all"
+                placeholder="Enter your email"
+                required
+              />
+              <FaUser className="absolute left-3 top-3.5 text-white/50" />
+            </div>
+          </motion.div>
 
+          <motion.div variants={itemVariants}>
+            <label className="block text-white text-sm mb-2 flex items-center">
+              <FaLock className="mr-2" /> Password
+            </label>
+            <div className="relative">
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full px-4 py-3 pl-10 rounded-lg bg-white/10 text-white border border-white/20 placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-salmon-500 focus:border-transparent transition-all"
+                placeholder="Enter your password"
+                required
+              />
+              <FaLock className="absolute left-3 top-3.5 text-white/50" />
+            </div>
+          </motion.div>
 
-            {/* Display Error Message */}
-            {error && <p className="text-red-500 text-center w-full">{error}</p>}
-
-            {/* Login Form */}
-            <form className="w-full max-w-sm space-y-6" onSubmit={handleSubmit}>
-              <div className="space-y-5">
-                {/* Email Input */}
-                <div>
-                  <label className="block text-white text-sm font-medium mb-4">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-4 py-3 bg-white/10 border border-gray-300/30 rounded-lg focus:ring-yellow-500 focus:border-yellow-500 text-white placeholder-gray-400"
-                    placeholder="Enter your email"
-                    required
-                  />
-                </div>
-
-                {/* Password Input */}
-                <div>
-                  <label className="block text-white text-sm font-medium mb-4">
-                    Password
-                  </label>
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-4 py-3 bg-white/10 border border-gray-300/30 rounded-lg focus:ring-yellow-500 focus:border-yellow-500 text-white placeholder-gray-400"
-                    placeholder="Enter your password"
-                    required
-                  />
-                </div>
-
-                {/* 🔹 Show 2FA Input if Required */}
-                {show2FA && (
-                  <div>
-                    <label className="block text-white text-sm font-medium mb-3">
-                      2FA Code
-                    </label>
-                    <input
-                      type="text"
-                      value={token}
-                      onChange={(e) => setToken(e.target.value)}
-                      className="w-full px-4 py-3 bg-white/10 border border-gray-300/30 rounded-lg focus:ring-yellow-500 focus:border-yellow-500 text-white placeholder-gray-400"
-                      placeholder="Enter your 2FA code"
-                      required
-                    />
-                  </div>
-                )}
-
-                {/* Remember Me & Forgot Password */}
-                <div className="flex items-center justify-between pt-2">
-                  <div className="flex items-center">
-                    <input
-                      type="checkbox"
-                      className="h-4 w-4 text-yellow-500"
-                    />
-                    <label className="ml-2 block text-sm text-white">
-                      Remember me
-                    </label>
-                  </div>
-                  <a
-                    href="/ResetPasswordEmail"
-                    className="text-sm text-yellow-500 hover:text-yellow-400"
-                  >
-                    Forgot password?
-                  </a>
-                </div>
-              </div>
-
-             
-
-
-              {/* Submit Button */}
-              <Button
-                className="w-full bg-transparent hover:bg-yellow-500 text-yellow-500 hover:text-white border-2 border-yellow-500 font-semibold py-3 px-6 rounded-full transition-all duration-300 mt-3"
-                type="submit"
-              >
-                Sign in
-              </Button>
-            </form>
-            {/* Phrase "Or sign up using" */}
-<div className="text-center text-white mt-0 font-normal">
-  Or sign up using
-  <div className="flex justify-center -mx-0">
-  <GoogleAuthButton className="w-12 h-12 p-2 bg-white rounded-full shadow-lg mx-1" />
-  <FacebookAuthButton className="w-12 h-12 p-2 bg-white rounded-full shadow-lg mx-1" />
-</div>
-
-</div>
-{/* Boutons Google et Facebook */}
-
-          </div>
-
-          {/* Sign up link */}
-          <div className="text-center mt-0">
-            <span className="text-white">Don't have an account ? </span>
-            <a
-              href="/register"
-              className="text-yellow-500 hover:text-yellow-400 font-medium"
+          {show2FA && (
+            <motion.div 
+              variants={itemVariants}
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
             >
-              Create one
-            </a>
-          </div>
-        </div>
-      </main>
+              <label className="block text-white text-sm mb-2 flex items-center">
+                <FaShieldAlt className="mr-2" /> 2FA Code
+              </label>
+              <div className="relative">
+                <input
+                  type="text"
+                  value={token}
+                  onChange={(e) => setToken(e.target.value)}
+                  className="w-full px-4 py-3 pl-10 rounded-lg bg-white/10 text-white border border-white/20 placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-salmon-500 focus:border-transparent transition-all"
+                  placeholder="Enter your 2FA code"
+                  required
+                />
+                <FaShieldAlt className="absolute left-3 top-3.5 text-white/50" />
+              </div>
+            </motion.div>
+          )}
 
-      {/* Footer */}
-      <Footer />
+          <motion.div variants={itemVariants}>
+            <Button
+              style={{ backgroundColor: '#FA8072' }}
+              className="w-full text-white font-semibold py-3 rounded-lg hover:bg-salmon-600 transition-all transform hover:scale-[1.01] active:scale-[0.99] shadow-lg hover:shadow-salmon-500/20 flex items-center justify-center"
+              type="submit"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <>
+                  <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Signing in...
+                </>
+              ) : "Sign in"}
+            </Button>
+          </motion.div>
+        </form>
+
+        <motion.div 
+          className="my-6 flex items-center"
+          variants={itemVariants}
+        >
+          <div className="flex-grow h-px bg-white/20"></div>
+          <span className="text-white/60 text-sm px-3">or continue with</span>
+          <div className="flex-grow h-px bg-white/20"></div>
+        </motion.div>
+
+        <motion.div 
+          className="flex justify-center space-x-4"
+          variants={containerVariants}
+        >
+          <motion.div variants={itemVariants} whileHover={{ y: -2 }}>
+            <div id="google-login-button" />
+          </motion.div>
+          <motion.div variants={itemVariants} whileHover={{ y: -2 }}>
+            <FacebookAuthButton />
+          </motion.div>
+        </motion.div>
+
+        <motion.div 
+          className="mt-6 text-center text-white/60 text-sm"
+          variants={itemVariants}
+        >
+          <span>Don't have an account? </span>
+          <button 
+            className="text-salmon-500 hover:underline"
+            onClick={() => navigate("/signup")}
+          >
+            Sign Up
+          </button>
+        </motion.div>
+
+        <Footer />
+      </motion.div>
     </div>
   );
 }
 
 export default Login;
+

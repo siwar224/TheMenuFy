@@ -1,9 +1,11 @@
 import React from "react";
 
-const Button = ({ children, className, ...props }) => {
+const Button = ({ children, className, selected, ...props }) => {
   return (
     <button
-      className={`bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-2xl transition-all ${className}`}
+      className={`font-semibold py-3 px-6 rounded-full transition-all duration-300 
+        ${selected ? "bg-red-500 text-white" : "bg-red-400 text-white"}
+        hover:bg-red-500 hover:text-white ${className}`}
       {...props}
     >
       {children}

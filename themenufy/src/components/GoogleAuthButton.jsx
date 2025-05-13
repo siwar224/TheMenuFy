@@ -1,58 +1,31 @@
-import React, { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { FaGoogle } from "react-icons/fa"; // Tu peux changer cette ligne avec d'autres icônes si besoin
+// ✅ CORRECT WAY
+import { FcGoogle } from "react-icons/fc";
 
-const GoogleAuthButton = () => {
-  const navigate = useNavigate();
+// GoogleAuthButton.jsx
+import { GoogleLogin } from '@react-oauth/google';
+import axios from 'axios';
 
-  useEffect(() => {
-    /* Charger le script Google */
-    const script = document.createElement("script");
-    script.src = "https://accounts.google.com/gsi/client";
-    script.async = true;
-    script.defer = true;
-    document.body.appendChild(script);
+function GoogleAuthButton({ className }) {
+  const handleSuccess = async (credentialResponse) => {
+    try {
+      const res = await axios.post('http://localhost:5000/api/users/oauth/google', {
+        token: credentialResponse.credential,
+      });
 
-    return () => {
-      document.body.removeChild(script);
-    };
-  }, []);
-
-  const handleCallbackResponse = (response) => {
-    fetch("http://localhost:5000/api/users/google", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ credential: response.credential }),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        localStorage.setItem("token", data.token);
-        navigate("/profilePage");
-      })
-      .catch((error) => console.error("Google authentication error:", error));
-  };
-
-  const handleGoogleLogin = () => {
-    /* Lancer l'authentification Google */
-    google.accounts.id.initialize({
-      client_id: "TON_CLIENT_ID", // Remplace par ton Client ID Google
-      callback: handleCallbackResponse,
-    });
-    google.accounts.id.prompt(); // Affiche la fenêtre de connexion Google
+      localStorage.setItem('token', res.data.token);
+      // redirect based on role
+    } catch (err) {
+      console.error('Google login error:', err);
+    }
   };
 
   return (
-    <div className="w-full flex justify-center my-4">
-      <button
-        onClick={handleGoogleLogin}
-        className="flex items-center justify-center w-10 h-10 rounded-full bg-transparent hover:bg-gray-200"
-      >
-        <FaGoogle size={20} className="text-red-500" />
-      </button>
+    <div className={className}>
+      <GoogleLogin onSuccess={handleSuccess} onError={() => console.log('Login Failed')} />
     </div>
   );
-};
+}
 
-export default GoogleAuthButton;
+
+
+export default GoogleAuthButton; // <-- THIS is important

@@ -1,25 +1,17 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { FaFacebook, FaTwitter, FaInstagram } from "react-icons/fa"; // Import des icônes
+import { FaFacebook, FaTwitter, FaInstagram } from "react-icons/fa"; 
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
-
+  
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Main content of the page */}
-      <main className="flex-grow">
-        {/* Le contenu de ta page ici */}
-        {/* Exemple de contenu */}
-      </main>
-
-      {/* Footer Content */}
-      <footer className="w-full text-white backdrop-blur-lg bg-black/30 text-center py-6">
-        <div className="space-y-4">
-          <p className="text-sm">© {currentYear} TheMenuFy. All rights reserved.</p>
+    <footer className="bg-transparent text-white p-20 relative ">
+      <div className="container mx-auto px-4 absolute inset-x-0 bottom-0">
+        <div className="flex flex-col items-center space-y-4">
+          <p className="text-sm text-white">© {currentYear} TheMenuFy. All rights reserved.</p>
           
-          {/* Additional Links */}
-          <div className="space-x-6">
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
             <Link to="/aboutus" className="text-white hover:text-yellow-500 transition">
               About Us
             </Link>
@@ -37,7 +29,6 @@ const Footer = () => {
             </Link>
           </div>
           
-          {/* Social Media Icons */}
           <div className="flex justify-center space-x-6">
             <Link to="#" className="text-white hover:text-yellow-500 transition">
               <FaFacebook size={24} />
@@ -50,8 +41,8 @@ const Footer = () => {
             </Link>
           </div>
         </div>
-      </footer>
-    </div>
+      </div>
+    </footer>
   );
 };
 
