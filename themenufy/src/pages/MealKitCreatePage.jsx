@@ -3,6 +3,8 @@ import axios from 'axios';
 import { motion } from 'framer-motion';
 import PageLayout from '../components/PageLayout';
 
+
+
 const MealKitCreatePage = () => {
     // Color palette
     const colors = {
@@ -257,6 +259,13 @@ const MealKitCreatePage = () => {
             });
         }
     };
+    const completion = {
+      basic: mealKitData.name && mealKitData.description && mealKitData.images.length > 0 ? 25 : 0,
+      ingredients: selectedIngredients.length > 0 ? 50 : 0,
+      recipe: mealKitData.recipeSteps.length > 0 ? 75 : 0,
+      nutrition: mealKitData.nutritionalInfo.calories ? 100 : 0
+    };
+    
     
 
     
@@ -350,6 +359,18 @@ const MealKitCreatePage = () => {
           </motion.div>
       
           <form onSubmit={handleSubmit} className="space-y-8">
+          <div className="mb-6">
+  <div className="flex justify-between text-xs text-white/60 mb-1">
+    <span>Progression</span>
+    <span>{Object.values(completion).reduce((a, b) => a + b, 0)}%</span>
+  </div>
+  <div className="w-full bg-white/10 rounded-full h-2">
+    <div 
+      className="bg-gradient-to-r from-[#FA8072] to-[#FFA07A] h-2 rounded-full" 
+      style={{ width: `${Object.values(completion).reduce((a, b) => a + b, 0)}%` }}
+    ></div>
+  </div>
+</div>
             {/* Basic Information Section */}
             {activeSection === 'basic' && (
               <motion.div 
@@ -631,6 +652,33 @@ const MealKitCreatePage = () => {
                     </div>
                   </div>
                 </div>
+<div className="md:col-span-2">
+  <h3 className="text-sm font-medium text-white/80 mb-3">Aperçu du kit</h3>
+  <div className="p-4 rounded-xl bg-white/5 border border-white/10">
+    {mealKitData.images.length > 0 ? (
+      <img src={mealKitData.images[0]} alt="Preview" className="w-full h-48 object-cover rounded-lg mb-3" />
+    ) : (
+      <div className="w-full h-48 bg-white/5 rounded-lg flex items-center justify-center">
+        <span className="text-white/40">Aucune image sélectionnée</span>
+      </div>
+    )}
+    <h4 className="text-lg font-semibold text-white">
+      {mealKitData.name || "Nom du kit"}
+    </h4>
+    <p className="text-white/60 text-sm mt-1">
+      {mealKitData.description || "Description du kit..."}
+    </p>
+    <div className="flex items-center mt-3">
+      <span className="text-[#FA8072] text-sm font-medium">
+        {mealKitData.difficulty ? `${mealKitData.difficulty}/5` : "Difficulté"}
+      </span>
+      <span className="mx-2 text-white/20">•</span>
+      <span className="text-white/60 text-sm">
+        {mealKitData.preparationTime || "0"} min préparation
+      </span>
+    </div>
+  </div>
+</div>
               </motion.div>
             )}
       

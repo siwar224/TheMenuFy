@@ -85,18 +85,40 @@ exports.getUserMealKits = async (req, res) => {
 exports.getMealKit = async (req, res) => {
   try {
     const mealKit = await MealKit.findById(req.params.id)
-      .populate('ingredients.ingredient');
-    
+      .populate({
+        path: 'ingredients.ingredient',
+        select: 'name category unit pricePerUnit' // Sélectionnez les champs nécessaires
+      });
+
     if (!mealKit) {
       return res.status(404).json({ message: "Meal kit not found" });
     }
+
+    // Synchroniser les unités avec les ingrédients peuplés
+    const synchronizedMealKit = mealKit.toObject();
     
-    res.json(mealKit);
+    synchronizedMealKit.ingredients = synchronizedMealKit.ingredients.map(item => {
+      if (item.ingredient) {
+        return {
+          ...item,
+          unit: item.ingredient.unit, // Prendre l'unité de l'ingrédient référencé
+          // Conserver la quantité originale du mealKit
+          ingredient: {
+            _id: item.ingredient._id,
+            name: item.ingredient.name,
+            category: item.ingredient.category,
+            pricePerUnit: item.ingredient.pricePerUnit
+          }
+        };
+      }
+      return item;
+    });
+
+    res.json(synchronizedMealKit);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
-
 // Méthodes manquantes pour les routes PUT et DELETE
 exports.updateMealKit = async (req, res) => {
   try {

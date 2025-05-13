@@ -1,7 +1,6 @@
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { Search, User, Menu, X, ChevronDown } from "lucide-react";
 import React, { useState, useEffect } from "react";
-
 const NavbarV2 = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [isProfileOpen, setIsProfileOpen] = useState(false);

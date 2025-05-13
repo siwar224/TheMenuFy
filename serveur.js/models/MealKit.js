@@ -19,7 +19,16 @@ const mealKitSchema = new mongoose.Schema({
   recipeSteps: [{
     step: { type: Number },
     description: { type: String },
-    tips: { type: String }
+    tips: { type: String },
+    images: {
+      type: [String],
+      validate: [{
+        validator: function(arr) {
+          return arr.length <= 5; // Maximum 5 images par étape
+        },
+        message: 'Maximum 5 images par étape!'
+      }]
+    }
   }],
   images: [String],
   nutritionalInfo: {

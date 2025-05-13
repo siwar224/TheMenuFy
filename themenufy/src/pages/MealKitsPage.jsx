@@ -4,6 +4,7 @@ import PageLayout from '../components/PageLayout';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import AddReviewForm from '../components/AddReviewForm';
+import HybridChatbot from '../components/Chatbot';
 
 const MealKitsPage = () => {
   // Color palette
@@ -475,7 +476,10 @@ alt={selectedKit.name}
     </>
   )}
 </AnimatePresence>
-
+<HybridChatbot 
+  apiKey="aa1bd627dfea45689cc87112880da811" 
+  mealKits={mealKits} // Passer vos kits en prop
+/>
     </PageLayout>
   );
 };
