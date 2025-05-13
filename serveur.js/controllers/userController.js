@@ -1,6 +1,8 @@
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 const speakeasy = require("speakeasy");
+const mongoose = require("mongoose");
+
 
 // Generate JWT Token
 const generateToken = (user) => {
@@ -76,6 +78,7 @@ exports.loginUser = async (req, res) => {
 exports.getProfile = async (req, res) => {
   try {
     const user = await User.findById(req.user.id).select("-password");
+    const followersCount = user.followers.length;
     if (!user) return res.status(404).json({ message: "User not found" });
 
     res.status(200).json(user);
@@ -174,4 +177,90 @@ exports.updatePreferences = async (req, res) => {
     res.status(500).json({ message: "Erreur serveur" });
   }
 };
+exports.searchUsers = async (req, res) => {
+  try {
+    const query = req.query.q;
+    if (!query) return res.status(400).json({ message: "Missing query" });
+
+    const users = await User.find({
+      $or: [
+        { firstName: { $regex: query, $options: "i" } },
+        { lastName: { $regex: query, $options: "i" } },
+        { email: { $regex: query, $options: "i" } }
+      ]
+    }).select("firstName lastName email profilePic _id");
+
+    res.json(users);
+  } catch (err) {
+    console.error("Search error:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+exports.getUserById = async (req, res) => {
+  const { id } = req.params;
+
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ message: "ID invalide" });
+  }
+
+  try {
+    const user = await User.findById(id).select("-password");
+    const followersCount = user.followers.length;
+    if (!user) return res.status(404).json({ message: "Utilisateur introuvable" });
+    res.json(user);
+  } catch (err) {
+    console.error("Erreur getUserById:", err);
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+};
+exports.followUser = async (req, res) => {
+  const userId = req.user.id;
+  const targetUserId = req.params.id;
+
+  if (userId === targetUserId) {
+    return res.status(400).json({ message: "Impossible de se suivre soi-même." });
+  }
+
+  try {
+    const user = await User.findById(userId);
+    const targetUser = await User.findById(targetUserId);
+
+    if (!targetUser) {
+      return res.status(404).json({ message: "Utilisateur cible introuvable." });
+    }
+
+    const alreadyFollowing = targetUser.followers.includes(userId);
+
+if (alreadyFollowing) {
+  // ❌ UNFOLLOW
+  targetUser.followers = targetUser.followers.filter(id => id.toString() !== userId);
+  user.following = user.following.filter(id => id.toString() !== targetUserId);
+} else {
+  // ✅ FOLLOW
+  targetUser.followers.push(userId);
+  user.following.push(targetUserId);
+}
+await targetUser.save();
+await user.save();
+
+
+  } catch (error) {
+    console.error("Erreur de suivi/désabonnement :", error);
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+};
+exports.getUserFollowers = async (req, res) => {
+  const user = await User.findById(req.params.id).populate("followers", "firstName lastName profilePic");
+  if (!user) return res.status(404).json({ message: "Utilisateur introuvable" });
+  res.json(user.followers);
+};
+
+exports.getUserFollowing = async (req, res) => {
+  const user = await User.findById(req.params.id).populate("following", "firstName lastName profilePic");
+  if (!user) return res.status(404).json({ message: "Utilisateur introuvable" });
+  res.json(user.following);
+};
+
+
+
 

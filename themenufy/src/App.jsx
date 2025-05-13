@@ -39,6 +39,8 @@ import PageNotFound from "./pages/PageNotFound";
 import HomePage from "./pages/HomePage";
 import CaloriesResult from "./pages/CaloriesResult";
 import Healthyme from "./pages/Healthyme";
+import UserProfilePage from "./pages/UserProfilePage";
+
 const App = () => {
   const location = useLocation(); // Get the current route
   // Pages where we don't want to show the footer
@@ -81,6 +83,7 @@ const App = () => {
 
 
   {/* Protected Routes - Only accessible when logged in */}
+  <Route path="/user/:id" element={<ProtectedRoute><UserProfilePage /></ProtectedRoute>} />
   <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
   <Route path="/profilePage" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
   <Route path="/editProfile" element={<ProtectedRoute><EditProfile /></ProtectedRoute>} />

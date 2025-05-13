@@ -30,24 +30,34 @@ function Recommendations() {
 
   if (loading) return <p>Chargement des recommandations...</p>;
 
-  return (
-    <PageLayout>
-    <div className="p-4">
-      <h2 className="text-xl font-semibold mb-4 text-white">Vos recommandations</h2>
+   return (
+    <PageLayout title="Vos Recommandation">
       {kits.length === 0 ? (
-        <p className='text-white'>Aucune recommandation disponible pour l’instant.</p>
+        <p className="text-gray-300">Aucun kit trouvé selon vos préférences.</p>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {kits.map(kit => (
-            <div key={kit._id} className="border p-4 rounded shadow">
-              <h3 className="text-lg font-bold">{kit.title}</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {kits.map((kit) => (
+            <div key={kit._id} className="bg-white/10 p-4 rounded-lg shadow text-white">
+              {kit.images && kit.images.length > 0 && (
+  <div className="h-48 w-full overflow-hidden">
+    
+    <img
+    
+      src={kit.images[0]} // ✅ Utilisation di
+      // recte de l’URL Cloudinary
+      alt={kit.name}
+      className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+    />
+    
+   
+  </div>
+)}
+              <h3 className="text-xl font-bold">{kit.name}</h3>
               <p>{kit.description}</p>
-              {/* Ajoute plus d'infos si besoin */}
             </div>
           ))}
         </div>
       )}
-    </div>
     </PageLayout>
   );
 }

@@ -92,4 +92,51 @@ exports.getPersonalRecommendations = async (req, res) => {
       res.status(500).json({ message: "Erreur serveur", error: err.message });
     }
   };
-  
+  // controllers/recommendationController.js
+const Comment = require('../models/Review'); // Review = Comment
+const mongoose = require('mongoose');
+
+exports.getPersonalizedRecommendations = async (req, res) => {
+  const userId = req.user.id;
+
+  try {
+    const likedComments = await Comment.find({
+      user: new mongoose.Types.ObjectId(userId),
+      sentiment: { $in: ['POSITIVE', 'positive'] } // ensure consistency
+    });
+
+    const likedKitIds = likedComments.map(c => c.mealKit);
+    const uniqueKitIds = [...new Set(likedKitIds.map(id => id.toString()))];
+
+    const recommendedKits = await MealKit.find({ _id: { $in: uniqueKitIds } });
+
+    res.json(recommendedKits);
+  } catch (err) {
+    console.error('Erreur recommandations personnalisées :', err);
+    res.status(500).json({ error: 'Erreur serveur' });
+  }
+};
+
+exports.getGlobalRecommendations = async (req, res) => {
+  try {
+    const positiveCounts = await Comment.aggregate([
+      { $match: { sentiment: { $in: ['POSITIVE', 'positive'] } } },
+      {
+        $group: {
+          _id: '$mealKit',
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { count: -1 } },
+      { $limit: 6 },
+    ]);
+
+    const ids = positiveCounts.map(c => c._id);
+    const topKits = await MealKit.find({ _id: { $in: ids } });
+
+    res.json(topKits);
+  } catch (err) {
+    console.error('Erreur recommandations globales :', err);
+    res.status(500).json({ error: 'Erreur serveur' });
+  }
+};

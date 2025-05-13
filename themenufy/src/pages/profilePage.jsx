@@ -264,7 +264,10 @@ const Profile = () => {
             <p className="text-white">
               Développeur Web | Passionné de Tech & Jeux
             </p>
-            <p className="text-white">Âge : {user.age || "-"}</p>
+            <div className="flex items-center justify-center gap-2 bg-gray-100 p-4 rounded-xl">
+  <User className="text-red-400" />
+  <span>{user.followers?.length || 0} abonnés</span>
+</div>
           </div>
 
           <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-center text-gray-700">

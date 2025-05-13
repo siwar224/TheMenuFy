@@ -8,7 +8,6 @@ const cors = require("cors");
 const recommendationsRoutes = require('./routes/recommendations.routes');
 const reviewRoute = require("./routes/YasmineReviewRoute");
 const calorieRoutes = require('./routes/calorieRoutes');
-
 const userRoutes = require("./routes/userRoutes");
 const suggestionRoutes = require("./routes/suggestions");
 const ingredientRoutes = require("./routes/ingredientRoutes");
@@ -18,19 +17,31 @@ const reviews = require("./routes/reviews");
 const eventTypeRoutes = require("./routes/eventTypeRoutes"); // adapte le chemin
 const cartRoutes = require('./routes/cartRoutes');
 const healthProfileRoutes = require('./routes/healthProfileRoutes');
-
+const http = require("http");
+const { Server } = require("socket.io");
 const app = express();
 
 // CORS Configuration
-app.use(
-  cors({
-    origin: "http://localhost:5173", // ✅ Replace with your frontend URL
-    methods: "GET,POST,PUT,DELETE",
-    credentials: true,
-    allowedHeaders: ["Content-Type", "Authorization"],
-  })
-);
+app.use(cors());
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: {
+    origin: "http://localhost:5173", // React frontend
+    methods: ["GET", "POST"]
+  }
+});
+io.on("connection", (socket) => {
+  console.log("✅ New client connected:", socket.id);
 
+  socket.on("sendMessage", (message) => {
+    console.log("📨 Message received:", message);
+    io.emit("receiveMessage", message); // broadcast to all
+  });
+
+  socket.on("disconnect", () => {
+    console.log("❌ Client disconnected:", socket.id);
+  });
+});
 // Express Middleware
 app.use(express.json());
 
