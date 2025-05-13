@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 
 const userSchema = new mongoose.Schema({
+<<<<<<< Updated upstream
   firstName: { type: String, required: true, trim: true },
   lastName: { type: String, required: true, trim: true },
   email: {
@@ -16,8 +17,28 @@ const userSchema = new mongoose.Schema({
     minlength: 6,
     required: function () {
       return !this.facebookId;
+=======
+  firstName: { type: String, required: [true, "Le prénom est obligatoire"], trim: true },
+lastName: { type: String, required: [true, "Le nom est obligatoire"], trim: true },
+email: {
+  type: String,
+  required: [true, "L'email est obligatoire"],
+  unique: true,
+  trim: true,
+  lowercase: true,
+  validate: {
+    validator: function(v) {
+      return /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(v);
+>>>>>>> Stashed changes
     },
-  },
+    message: "Veuillez entrer un email valide"
+  }
+},
+password: {
+  type: String,
+  required: [true, "Le mot de passe est obligatoire"],
+  minlength: [6, "Le mot de passe doit contenir au moins 6 caractères"]
+},
 
   // 🔐 Auth Providers
   googleId: { type: String, unique: true, sparse: true },

@@ -17,6 +17,7 @@
     "@tailwindcss/line-clamp": "^0.4.4",
     "@tailwindcss/vite": "^4.0.3",
     "axios": "^1.7.9",
+    "dayjs": "^1.11.13",
     "framer-motion": "^12.7.3",
     "lucide-react": "^0.475.0",
     "mapbox-gl": "^3.11.0",

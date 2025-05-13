@@ -26,6 +26,9 @@ import CartPage from "./pages/CartPage";
 import ResetPassword from "./pages/resetPassword";
 import ReviewsPage from "./pages/ReviewsPage";
 import EventCustomization from "./pages/EventCustomization";
+import AjouterDish  from "./pages/AjouterDish";
+import Panier  from "./pages/Panier";
+import DishesPage  from "./pages/DishesPage";
 import UserOrders from "./pages/UserOrders";
 import UserProfile from "./pages/UserProfile";
 
@@ -54,12 +57,34 @@ const App = () => {
   <Route path="/reset" element={<ResetPassword />} />
   <Route path="/resetPasswordEmail" element={<ResetPasswordEmail />} />
   <Route path="/landingpage" element={<LandingPage />} />
-  <Route path="/MenuPage" element={<MenuPage />} />
+  <Route path="/MenuPage" element={<DishesPage />} />
   <Route path="/customize/:id" element={<CustomizePage />} />
   <Route path="/RestaurantPage" element={<RestaurantPage />} />
   <Route path="/CartPage" element={<CartPage />} />
   <Route path="/reviews" element={<ReviewsPage />} />
   <Route path="/test" element={<Test />} />
+<<<<<<< Updated upstream
+=======
+  <Route path="/MealKitReviewsPage" element={<MealKitReviewsPage />} />
+  <Route path="/kits-repas" element={<MealKitsPage />} />
+  <Route path="/create-kits" element={<MealKitCreatePage />} />
+  <Route path="/meal-kit/:id" element={<MealKitDetailsPage />} />
+  <Route path="/RecommendedKitsPage" element={<RecommendedKitsPage />} />
+  <Route path="/PersonalRecommendationsPage" element={<PersonalRecommendationsPage />} />
+  <Route path="/SmartRecommendationsPage" element={<SmartRecommendationsPage />} />
+  <Route path="/recommendations" element={<Recommendations />} />
+  <Route path="/GlobalRecommendations" element={<GlobalRecommendations />} />
+  <Route path="/eventcustomization" element={<EventCustomization />} />
+  <Route path="/AjouterDish" element={<AjouterDish />} />
+  <Route path="/dishes" element={<DishesPage />} />
+  <Route path="/panier" element={<Panier />} />
+
+  <Route path="/PageNotFound" element={<PageNotFound />} />
+  <Route path="/healthyme" element={<Healthyme />} />
+  <Route path="/aboutus" element={<AboutUs />} />
+  <Route path="/cartpage" element={<CartPage />} />
+
+>>>>>>> Stashed changes
 
   {/* Protected Routes - Only accessible when logged in */}
   <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />

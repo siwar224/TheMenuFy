@@ -22,6 +22,17 @@ useEffect(() => {
   return () => window.removeEventListener("scroll", handleScroll);
 }, []);
 
+<<<<<<< Updated upstream
+=======
+  // Grouped nav links
+  const mainNavLinks = [
+    { path: "/", label: "Accueil" },
+    { path: "/kits-repas", label: "Kits Repas" },
+    { path: "/menuPage", label: "Plats" },
+    { path: "/cartPage", label: "Panier" },
+    { path: "/eventCustomization", label: " Personnalisation event" },
+  ];
+>>>>>>> Stashed changes
   
 
   return (

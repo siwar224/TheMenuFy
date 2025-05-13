@@ -9,35 +9,52 @@ const generateToken = (user) => {
   });
 };
 
-// Register User
 exports.registerUser = async (req, res) => {
   try {
     const { firstName, lastName, email, password, role } = req.body;
 
-    // Ensure only superadmins can create admin or superadmin users
-    if (role && ["admin", "superadmin"].includes(role) && req.user?.role !== "superadmin") {
-      return res.status(403).json({ message: "Only superadmins can assign admin roles." });
+    // Validation des champs obligatoires
+    if (!firstName || !lastName || !email || !password) {
+      return res.status(400).json({ message: "Tous les champs sont obligatoires" });
     }
+
+    // Vérification de l'email existant
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      return res.status(400).json({ message: "Email already exists." });
+      return res.status(400).json({ message: "Email déjà utilisé" });
     }
-    
+
+    // Création du nouvel utilisateur
     const newUser = new User({
       firstName,
       lastName,
       email,
-      password,
-      role: role || "user", // Default role is "user"
+      password, // Le middleware pre-save hash automatiquement
+      role: role || "user"
     });
 
     await newUser.save();
-    res.status(201).json({ message: "User registered successfully!" });
+    
+    // Génération du token
+    const token = generateToken(newUser);
+    
+    res.status(201).json({ 
+      message: "Compte créé avec succès", 
+      token,
+      user: {
+        id: newUser._id,
+        firstName: newUser.firstName,
+        lastName: newUser.lastName,
+        email: newUser.email,
+        role: newUser.role
+      }
+    });
+
   } catch (error) {
-    res.status(500).json({ message: "Server error." });
+    console.error("Erreur lors de l'inscription:", error);
+    res.status(500).json({ message: "Erreur serveur" });
   }
 };
-
 // Login User
 exports.loginUser = async (req, res) => {
   try {

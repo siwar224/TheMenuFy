@@ -2,7 +2,7 @@ const Dish = require("../models/Dish");
 
 exports.getAllDishes = async (req, res) => {
   try {
-    const dishes = await Dish.find({ availability: true });
+    const dishes = await Dish.find({ isActive: true }); // Changé de availability à isActive
     res.status(200).json(dishes);
   } catch (error) {
     console.error("Error fetching dishes:", error);

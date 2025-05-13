@@ -30,9 +30,15 @@
     "qrcode": "^1.5.4",
     "serveur": "file:",
     "speakeasy": "^2.0.0",
+<<<<<<< Updated upstream
     "whatwg-url": "^14.2.0"
+=======
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1"
+>>>>>>> Stashed changes
   },
   "devDependencies": {
-    "nodemon": "^3.1.9"
+    "nodemon": "^3.1.9",
+    "swagger-autogen": "^2.23.7"
   }
 }

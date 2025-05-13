@@ -8,3 +8,4 @@ router.get("/:id", eventTypeController.getEventTypeById);
 router.post("/", eventTypeController.createEventType); // Remove protect and admin middleware
 
 module.exports = router;
+
