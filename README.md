@@ -2,7 +2,6 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Build Status](https://img.shields.io/badge/Jenkins-CI%2FCD-blue?logo=jenkins)](https://jenkins.example.com/job/Mealease)
-[![Code Quality](https://sonarcloud.io/api/project_badges/measure?project=Mealease&metric=alert_status)](https://sonarcloud.io/dashboard?id=Mealease)
 [![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
 [![Node.js Version](https://img.shields.io/badge/Node.js-18.x-green)](https://nodejs.org/)
 
