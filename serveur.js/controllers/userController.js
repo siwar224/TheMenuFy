@@ -248,19 +248,23 @@ await user.save();
     console.error("Erreur de suivi/désabonnement :", error);
     res.status(500).json({ message: "Erreur serveur" });
   }
-};
-exports.getUserFollowers = async (req, res) => {
-  const user = await User.findById(req.params.id).populate("followers", "firstName lastName profilePic");
-  if (!user) return res.status(404).json({ message: "Utilisateur introuvable" });
-  res.json(user.followers);
-};
-
-exports.getUserFollowing = async (req, res) => {
-  const user = await User.findById(req.params.id).populate("following", "firstName lastName profilePic");
-  if (!user) return res.status(404).json({ message: "Utilisateur introuvable" });
-  res.json(user.following);
+};exports.getFollowers = async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id).populate("followers", "firstName lastName profilePic");
+    res.json(user.followers);
+  } catch (err) {
+    res.status(500).json({ message: "Erreur serveur" });
+  }
 };
 
+exports.getFollowing = async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id).populate("following", "firstName lastName profilePic");
+    res.json(user.following);
+  } catch (err) {
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+};
 
 
 

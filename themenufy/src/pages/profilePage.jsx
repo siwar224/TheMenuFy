@@ -23,6 +23,10 @@ const Profile = () => {
   const [userMealKits, setUserMealKits] = useState([]);
   const [mealsLoading, setMealsLoading] = useState(true);
   const [mealKits, setMealKits] = useState([]);
+    const [followers, setFollowers] = useState([]);
+    const [following, setFollowing] = useState([]);
+    const [showFollowers, setShowFollowers] = useState(false);
+    const [showFollowing, setShowFollowing] = useState(false);
 
   const decodeJWT = (token) => {
     const base64Url = token.split(".")[1]; // Get the payload part (second part of the JWT)
@@ -264,10 +268,18 @@ const Profile = () => {
             <p className="text-white">
               Développeur Web | Passionné de Tech & Jeux
             </p>
-            <div className="flex items-center justify-center gap-2 bg-gray-100 p-4 rounded-xl">
-  <User className="text-red-400" />
-  <span>{user.followers?.length || 0} abonnés</span>
-</div>
+
+  <div className="mt-2 text-white flex justify-center gap-6">
+            <div onClick={() => setShowFollowers(!showFollowers)} className="cursor-pointer">
+              <span className="font-bold">{followers.length}</span><br />
+              <span className="text-sm">Abonnés</span>
+            </div>
+            <div onClick={() => setShowFollowing(!showFollowing)} className="cursor-pointer">
+              <span className="font-bold">{following.length}</span><br />
+              <span className="text-sm">Abonnements</span>
+            </div>
+          </div>
+
           </div>
 
           <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-center text-gray-700">

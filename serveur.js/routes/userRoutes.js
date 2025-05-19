@@ -10,8 +10,8 @@ const {
   searchUsers,
   getUserById,
   followUser,
-  getUserFollowing,
-  getUserFollowers,
+  getFollowing,
+  getFollowers,
 } = require("../controllers/userController");
 const { protect } = require("../middleware/authMiddleware");
 const { googleAuth,  facebookAuth,  requestPasswordReset,resetPassword,setup2FA,verify2FA } = require("../controllers/authController");
@@ -52,8 +52,8 @@ router.get("/superadmin-dashboard", protect, verifyRole(["superadmin"]), (req, r
 router.post("/request-reset", requestPasswordReset);
 router.post("/reset", resetPassword);
 router.post('/facebook', facebookAuth);
-router.get("/:id/followers", protect, getUserFollowers);
-router.get("/:id/following", protect, getUserFollowing);
+router.get("/:id/followers", protect, getFollowers);
+router.get("/:id/following", protect, getFollowing);
 router.post('/:id/follow', protect, followUser);
 router.get("/:id", protect, getUserById);
 

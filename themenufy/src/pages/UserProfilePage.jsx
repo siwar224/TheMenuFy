@@ -1,114 +1,145 @@
 // pages/UserProfilePage.jsx
 import React, { useEffect, useState } from "react";
-import { useParams, } from "react-router-dom";
-import { Mail, Phone, Link, UserPlus, Users } from "lucide-react";
+import { useParams } from "react-router-dom";
+import {
+  Camera,
+  ThumbsUp,
+  ThumbsDown,
+  UserPlus,
+  Mail,
+  Phone,
+  Link,
+} from "lucide-react";
 import PageLayout from "../components/PageLayout";
-
 
 const UserProfilePage = () => {
   const { id } = useParams();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [isFollowing, setIsFollowing] = useState(false);
   const [mealKits, setMealKits] = useState([]);
+  const [isFollowing, setIsFollowing] = useState(false);
   const [followers, setFollowers] = useState([]);
   const [following, setFollowing] = useState([]);
   const [showFollowers, setShowFollowers] = useState(false);
   const [showFollowing, setShowFollowing] = useState(false);
 
-    const decodeJWT = (token) => {
-    const base64Url = token.split(".")[1]; // Get the payload part (second part of the JWT)
-    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/"); // Replace URL-safe base64 characters
-    const decodedData = JSON.parse(atob(base64)); // Decode base64 to JSON
-    return decodedData;
+  const decodeJWT = (token) => {
+    const base64Url = token.split(".")[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(base64));
   };
-  const token = localStorage.getItem("token");
-const currentUserId = token ? decodeJWT(token).id : null;
+
+  const fetchUserData = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`http://localhost:5000/api/users/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      setUser(data);
+    } catch (err) {
+      setError("Utilisateur introuvable");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchMealKits = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const decoded = decodeJWT(token);
+      const currentUserId = decoded.id || decoded.userId;
+
+      const res = await fetch(`http://localhost:5000/api/mealkits/user/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      const mealsWithInteractions = data.map((meal) => ({
+        ...meal,
+        likes: meal.likes?.length || 0,
+        dislikes: meal.dislikes?.length || 0,
+        userLiked: meal.likes?.includes(currentUserId),
+        userDisliked: meal.dislikes?.includes(currentUserId),
+      }));
+      setMealKits(mealsWithInteractions);
+    } catch (err) {
+      console.error("Erreur chargement des kits utilisateur:", err);
+    }
+  };
+
+  const fetchFollowData = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const [resFollowers, resFollowing] = await Promise.all([
+        fetch(`http://localhost:5000/api/users/${id}/followers`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        fetch(`http://localhost:5000/api/users/${id}/following`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+      ]);
+      setFollowers(await resFollowers.json());
+      setFollowing(await resFollowing.json());
+    } catch (err) {
+      console.error("Erreur chargement abonnés:", err);
+    }
+  };
 
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const token = localStorage.getItem("token");
-        const res = await fetch(`http://localhost:5000/api/users/${id}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!res.ok) throw new Error("Utilisateur introuvable");
-        const data = await res.json();
-        setUser(data);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    const fetchMealKits = async () => {
-      try {
-        const token = localStorage.getItem("token");
-        const res = await fetch(`http://localhost:5000/api/mealkits/user/${id}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = await res.json();
-        setMealKits(data);
-      } catch (err) {
-        console.error("Erreur chargement des kits utilisateur:", err);
-      }
-    };
-
-    const fetchFollowData = async () => {
-      try {
-        const token = localStorage.getItem("token");
-        const [resFollowers, resFollowing] = await Promise.all([
-          fetch(`http://localhost:5000/api/users/${id}/followers`, {
-            headers: { Authorization: `Bearer ${token}` },
-          }),
-          fetch(`http://localhost:5000/api/users/${id}/following`, {
-            headers: { Authorization: `Bearer ${token}` },
-          })
-        ]);
-
-        setFollowers(await resFollowers.json());
-        setFollowing(await resFollowing.json());
-      } catch (err) {
-        console.error("Erreur chargement abonnés:", err);
-      }
-    };
-
-    fetchUser();
+    fetchUserData();
     fetchMealKits();
     fetchFollowData();
   }, [id]);
 
   const handleFollowToggle = async () => {
-  try {
-    const token = localStorage.getItem("token");
-    const res = await fetch(`http://localhost:5000/api/users/${id}/follow`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-    });
+    try {
+      const token = localStorage.getItem("token");
+      await fetch(`http://localhost:5000/api/users/${id}/follow`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
+      setIsFollowing(!isFollowing);
+      fetchFollowData();
+    } catch (err) {
+      console.error("Erreur suivi:", err);
+    }
+  };
 
-    if (!res.ok) throw new Error("Erreur lors du suivi/de l'arrêt du suivi");
-
-    // Update state locally without requiring a refresh
-    setIsFollowing((prev) => !prev);
-    setUser((prevUser) => {
-      if (!prevUser) return prevUser;
-      return {
-        ...prevUser,
-        followers: isFollowing
-          ? prevUser.followers.filter((uid) => uid !== currentUserId)
-          : [...prevUser.followers, currentUserId],
-      };
-    });
-  } catch (err) {
-    console.error(err);
-  }
-};
-
+  const handleReaction = async (mealKitId, type) => {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`http://localhost:5000/api/mealkits/${mealKitId}/reaction`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ type }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setMealKits((prev) =>
+          prev.map((kit) =>
+            kit._id === mealKitId
+              ? {
+                  ...kit,
+                  likes: data.likesCount,
+                  dislikes: data.dislikesCount,
+                  userLiked: data.userLiked,
+                  userDisliked: data.userDisliked,
+                }
+              : kit
+          )
+        );
+      }
+    } catch (err) {
+      console.error("Erreur réaction:", err);
+    }
+  };
 
   if (loading) return <p className="text-center text-white">Chargement...</p>;
   if (error) return <p className="text-center text-red-500">{error}</p>;
@@ -116,7 +147,6 @@ const currentUserId = token ? decodeJWT(token).id : null;
   return (
     <PageLayout>
       <div className="flex flex-col items-center">
-        {/* Cover Photo */}
         <div className="relative w-full h-60 bg-gray-300">
           <img
             src={user.coverPic || "/static/cover-demo.jpg"}
@@ -132,7 +162,6 @@ const currentUserId = token ? decodeJWT(token).id : null;
           </div>
         </div>
 
-        {/* Profile Info */}
         <div className="mt-20 w-full max-w-4xl px-4 text-center">
           <h1 className="text-3xl font-bold text-white">{user.firstName} {user.lastName}</h1>
           <p className="text-white">{user.bio || "Aucune biographie disponible."}</p>
@@ -147,30 +176,25 @@ const currentUserId = token ? decodeJWT(token).id : null;
               <span className="text-sm">Abonnements</span>
             </div>
           </div>
-<button
-  onClick={handleFollowToggle}  // ✅ use the improved handler
-  className="mt-4 bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
->
-  {isFollowing ? "Suivi" : "Suivre"}
-  <UserPlus className="inline ml-2 w-4 h-4" />
-</button>
+
+          <button
+            onClick={handleFollowToggle}
+            className="mt-4 bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+          >
+            {isFollowing ? "Suivi" : "Suivre"}
+            <UserPlus className="inline ml-2 w-4 h-4" />
+          </button>
         </div>
 
-        {/* Followers/Following Modal */}
+        {/* Followers/Following */}
         {showFollowers && (
           <div className="absolute top-20 z-50 bg-white text-black p-4 rounded-md shadow max-w-sm">
             <h3 className="font-semibold mb-2">Abonnés</h3>
             {followers.map(f => (
-              <Link
-  to={`/user/${f._id}`}
-  key={f._id}
-  className="flex gap-2 items-center py-1 hover:bg-gray-100 p-1 rounded-md"
-  onClick={() => setShowFollowers(false)}
->
-  <img src={f.profilePic || "/default-profile.jpg"} className="w-8 h-8 rounded-full" />
-  <span>{f.firstName} {f.lastName}</span>
-</Link>
-
+              <div key={f._id} className="flex gap-2 items-center py-1">
+                <img src={f.profilePic || "/default-profile.jpg"} className="w-8 h-8 rounded-full" />
+                <span>{f.firstName} {f.lastName}</span>
+              </div>
             ))}
             <button onClick={() => setShowFollowers(false)} className="text-sm mt-2 text-blue-600">Fermer</button>
           </div>
@@ -180,16 +204,10 @@ const currentUserId = token ? decodeJWT(token).id : null;
           <div className="absolute top-20 z-50 bg-white text-black p-4 rounded-md shadow max-w-sm">
             <h3 className="font-semibold mb-2">Abonnements</h3>
             {following.map(f => (
-              <Link
-  to={`/user/${f._id}`}
-  key={f._id}
-  className="flex gap-2 items-center py-1 hover:bg-gray-100 p-1 rounded-md"
-  onClick={() => setShowFollowing(false)}
->
-  <img src={f.profilePic || "/default-profile.jpg"} className="w-8 h-8 rounded-full" />
-  <span>{f.firstName} {f.lastName}</span>
-</Link>
-
+              <div key={f._id} className="flex gap-2 items-center py-1">
+                <img src={f.profilePic || "/default-profile.jpg"} className="w-8 h-8 rounded-full" />
+                <span>{f.firstName} {f.lastName}</span>
+              </div>
             ))}
             <button onClick={() => setShowFollowing(false)} className="text-sm mt-2 text-blue-600">Fermer</button>
           </div>
@@ -201,7 +219,7 @@ const currentUserId = token ? decodeJWT(token).id : null;
           {mealKits.length === 0 ? (
             <p className="text-gray-300">Cet utilisateur n'a pas encore créé de kits repas.</p>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-6">
               {mealKits.map((kit) => (
                 <div key={kit._id} className="bg-white rounded-lg overflow-hidden shadow-md">
                   <div className="p-4 border-b">
@@ -209,13 +227,31 @@ const currentUserId = token ? decodeJWT(token).id : null;
                     <p className="text-gray-600 mt-2">{kit.description}</p>
                     <p className="font-bold text-red-500 mt-2">{kit.price} €</p>
                   </div>
-                  {kit.image && (
+                  {(kit.image || (kit.images && kit.images[0])) && (
                     <img
-                      src={kit.image}
+                      src={kit.image || kit.images[0]}
                       alt={kit.name}
-                      className="w-full max-h-96 object-cover"
+                      className="w-full max-h-[400px] object-contain"
                     />
                   )}
+                  <div className="px-4 py-2 border-t border-b text-sm text-gray-500 flex justify-between">
+                    <span>{kit.likes} likes</span>
+                    <span>{kit.dislikes} dislikes</span>
+                  </div>
+                  <div className="px-4 py-2 flex justify-around border-t">
+                    <button
+                      onClick={() => handleReaction(kit._id, "like")}
+                      className={`flex items-center gap-1 px-3 py-1 rounded-md hover:bg-gray-100 ${kit.userLiked ? "text-blue-500 font-semibold" : "text-gray-600"}`}
+                    >
+                      <ThumbsUp className="w-5 h-5" /> <span>J'aime</span>
+                    </button>
+                    <button
+                      onClick={() => handleReaction(kit._id, "dislike")}
+                      className={`flex items-center gap-1 px-3 py-1 rounded-md hover:bg-gray-100 ${kit.userDisliked ? "text-red-500 font-semibold" : "text-gray-600"}`}
+                    >
+                      <ThumbsDown className="w-5 h-5" /> <span>Je n'aime pas</span>
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
