@@ -34,6 +34,28 @@ const Profile = () => {
     const decodedData = JSON.parse(atob(base64)); // Decode base64 to JSON
     return decodedData;
   };
+const [healthProfile, setHealthProfile] = useState(null);
+
+useEffect(() => {
+  const fetchHealthProfile = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch("http://localhost:5000/api/health/me", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setHealthProfile(data);
+      }
+    } catch (err) {
+      console.error("Erreur chargement profil santé :", err);
+    }
+  };
+
+  fetchHealthProfile();
+}, []);
 
   useEffect(() => {
     const fetchMealKits = async () => {
@@ -373,26 +395,31 @@ const Profile = () => {
                 <h2 className="text-xl font-bold text-gray-800 mb-4">
                   Mes statistiques
                 </h2>
-                <div className="space-y-2">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Nombre d'avis</span>
-                    <span className="font-semibold">
-                      {user.reviewCount || 0}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Recettes sauvegardées</span>
-                    <span className="font-semibold">
-                      {user.savedRecipes?.length || 0}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Repas commandés</span>
-                    <span className="font-semibold">
-                      {user.orderCount || 0}
-                    </span>
-                  </div>
-                </div>
+<div className="flex justify-between">
+  <span className="text-gray-600">Âge</span>
+  <span className="font-semibold">{healthProfile?.age || "-"}</span>
+</div>
+<div className="flex justify-between">
+  <span className="text-gray-600">Genre</span>
+  <span className="font-semibold">{healthProfile?.gender || "-"}</span>
+</div>
+<div className="flex justify-between">
+  <span className="text-gray-600">Hauteur</span>
+  <span className="font-semibold">{healthProfile?.height || "-"}</span>
+</div>
+<div className="flex justify-between">
+  <span className="text-gray-600">Poids</span>
+  <span className="font-semibold">{healthProfile?.weight || "-"}</span>
+</div>
+<div className="flex justify-between">
+  <span className="text-gray-600">Objectif poids</span>
+  <span className="font-semibold">{healthProfile?.weightGoal || "-"}</span>
+</div>
+<div className="flex justify-between">
+  <span className="text-gray-600">Calories / jour</span>
+  <span className="font-semibold">{healthProfile?.dailyCalories || "-"}</span>
+</div>
+
               </div>
             </div>
 

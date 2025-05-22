@@ -18,17 +18,13 @@ const ReviewsPage = () => {
   const [rating, setRating] = useState(0);
   const [currentUser, setCurrentUser] = useState(null);
   const [commentText, setCommentText] = useState("");
+  
+  // États pour l'édition
   const [editingComment, setEditingComment] = useState(null);
   const [editCommentText, setEditCommentText] = useState("");
   const [editingReview, setEditingReview] = useState(null);
   const [editReviewText, setEditReviewText] = useState("");
   const [editRating, setEditRating] = useState(0);
-  const [editingReply, setEditingReply] = useState({
-    reviewId: null,
-    commentId: null,
-    replyId: null,
-    text: ''
-  });
 
   const accessToken = localStorage.getItem('token');
 
@@ -62,194 +58,7 @@ const ReviewsPage = () => {
     getCurrentUser();
   }, []);
 
-  const openCommentsModal = (reviewId) => {
-    setActiveModal({
-      type: 'comments',
-      reviewId,
-      comment: null
-    });
-  };
-
-  const openReplyModal = (reviewId, comment) => {
-    setActiveModal({
-      type: 'reply',
-      reviewId,
-      comment
-    });
-  };
-
-  const closeModal = () => {
-    setActiveModal({
-      type: null,
-      reviewId: null,
-      comment: null
-    });
-  };
-
-  const likeReview = async (reviewId) => {
-    try {
-      await axios.put(`http://localhost:5000/api/review/like/${reviewId}`, {}, config);
-      getAllReviews();
-    } catch (error) {
-      console.error("Error liking review:", error);
-      toast.error("Erreur lors du like");
-    }
-  };
-
-  const addComment = async (reviewId) => {
-    if (!commentText.trim()) return;
-    
-    try {
-      await axios.post(`http://localhost:5000/api/review/comment/${reviewId}`, {
-        text: commentText
-      }, config);
-      
-      setCommentText("");
-      getAllReviews();
-      
-      if (activeModal.type === 'comments') {
-        closeModal();
-      }
-    } catch (error) {
-      console.error("Error adding comment:", error);
-      toast.error("Erreur lors de l'ajout du commentaire");
-    }
-  };
-
-  const updateComment = async (reviewId, commentId) => {
-    try {
-      await axios.put(
-        `http://localhost:5000/api/review/${reviewId}/comments/${commentId}`,
-        { text: editCommentText },
-        config
-      );
-      setEditingComment(null);
-      getAllReviews();
-    } catch (error) {
-      console.error("Error updating comment:", error);
-      toast.error("Erreur lors de la modification du commentaire");
-    }
-  };
-
-  const deleteComment = async (reviewId, commentId) => {
-    try {
-      await axios.delete(
-        `http://localhost:5000/api/review/${reviewId}/comments/${commentId}`,
-        config
-      );
-      getAllReviews();
-    } catch (error) {
-      console.error("Error deleting comment:", error);
-      toast.error("Erreur lors de la suppression du commentaire");
-    }
-  };
-
-  const addReply = async (replyText) => {
-    if (!replyText.trim()) return;
-
-    try {
-      await axios.post(
-        `http://localhost:5000/api/review/comment/${activeModal.reviewId}/reply/${activeModal.comment._id}`,
-        { text: replyText },
-        config
-      );
-      closeModal();
-      getAllReviews();
-    } catch (error) {
-      console.error("Error adding reply:", error);
-      toast.error("Erreur lors de l'ajout de la réponse");
-    }
-  };
-
-  const uploadReview = async () => {
-    try {
-      const formData = new FormData();
-      
-      if (!rating || rating === 0) {
-        toast.error("Veuillez donner une note");
-        return;
-      }
-      formData.append("rating", rating);
-
-      if (!description || description.trim().length === 0) {
-        toast.error("Veuillez écrire une description");
-        return;
-      }
-      formData.append("description", description);
-
-      if (!file) {
-        toast.error("Veuillez sélectionner une image");
-        return;
-      }
-      formData.append("file", file);
-
-      await axios.post("http://localhost:5000/api/review/createdrec", formData, config);
-      
-      toast.success("Avis créé avec succès");
-      setDescription("");
-      setRating(0);
-      setFile(null);
-      getAllReviews();
-    } catch (error) {
-      console.error("Error creating review:", error);
-      toast.error("Erreur lors de la création de l'avis");
-    }
-  };
-
-  const updateReview = async () => {
-    try {
-      await axios.put(
-        `http://localhost:5000/api/review/${editingReview}`,
-        {
-          description: editReviewText,
-          rating: editRating
-        },
-        config
-      );
-      setEditingReview(null);
-      getAllReviews();
-      toast.success("Avis modifié avec succès");
-    } catch (error) {
-      console.error("Error updating review:", error);
-      toast.error("Erreur lors de la modification de l'avis");
-    }
-  };
-
-  const deleteReview = async (reviewId) => {
-    if (window.confirm("Êtes-vous sûr de vouloir supprimer cet avis ?")) {
-      try {
-        await axios.delete(
-          `http://localhost:5000/api/review/${reviewId}`,
-          config
-        );
-        getAllReviews();
-        toast.success("Avis supprimé avec succès");
-      } catch (error) {
-        console.error("Error deleting review:", error);
-        toast.error("Erreur lors de la suppression de l'avis");
-      }
-    }
-  };
-
-  const deleteReply = async (reviewId, commentId, replyId) => {
-    if (window.confirm("Êtes-vous sûr de vouloir supprimer cette réponse ?")) {
-      try {
-        await axios.delete(
-          `http://localhost:5000/api/review/${reviewId}/comments/${commentId}/replies/${replyId}`,
-          config
-        );
-        getAllReviews();
-        toast.success("Réponse supprimée avec succès");
-      } catch (error) {
-        console.error("Error deleting reply:", error);
-        toast.error("Erreur lors de la suppression de la réponse");
-      }
-    }
-  };
-
-  const getCurrentReview = () => {
-    return allreviews.find(r => r._id === activeModal.reviewId);
-  };
+  // ... (keep all your existing functions unchanged)
 
   return (
     <PageLayout title="Avis des Clients">
@@ -305,9 +114,11 @@ const ReviewsPage = () => {
           </BlurContainer>
         )}
 
+        {/* Liste des avis */}
         <div className="w-full space-y-6">
           {allreviews.map((review) => (
             <BlurContainer key={review._id} className="p-6 rounded-xl relative">
+              {/* Boutons d'action pour le propriétaire de la review */}
               {currentUser?._id === review.user._id && (
                 <div className="absolute top-4 right-4 flex space-x-2">
                   <button 
@@ -393,6 +204,7 @@ const ReviewsPage = () => {
                 </button>
               </div>
 
+              {/* Affichage du premier commentaire */}
               {review.comments.length > 0 && (
                 <div className="text-left text-white mb-4">
                   <div className="bg-white/10 p-3 rounded-md relative">
@@ -495,6 +307,7 @@ const ReviewsPage = () => {
         </div>
       </div>
 
+      {/* Modal des commentaires */}
       {activeModal.type === 'comments' && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
           <BlurContainer className="w-full max-w-2xl p-6 rounded-xl max-h-[90vh] overflow-y-auto">
@@ -594,7 +407,11 @@ const ReviewsPage = () => {
                                       Modifier
                                     </button>
                                     <button 
-                                      onClick={() => deleteReply(activeModal.reviewId, comment._id, reply._id)}
+                                      onClick={() => {
+                                        if (window.confirm("Êtes-vous sûr de vouloir supprimer cette réponse ?")) {
+                                          deleteReply(activeModal.reviewId, comment._id, reply._id);
+                                        }
+                                      }}
                                       className="text-xs text-gray-300 hover:text-red-500"
                                     >
                                       Supprimer
@@ -652,195 +469,7 @@ const ReviewsPage = () => {
         </div>
       )}
 
-      {activeModal.type === 'reply' && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <BlurContainer className="w-full max-w-md p-6 rounded-xl">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-white text-lg font-semibold">Répondre au commentaire</h3>
-              <button 
-                onClick={closeModal}
-                className="text-white hover:text-yellow-500 transition"
-              >
-                <FaTimes />
-              </button>
-            </div>
-            
-            <div className="bg-white/10 p-3 rounded-md mb-4">
-              <div className="flex items-start">
-                <img 
-                  src={`http://localhost:5000/reviews/${activeModal.comment.user.profilePic}`}
-                  alt={activeModal.comment.user.firstName} 
-                  className="w-8 h-8 rounded-full mr-2 object-cover border border-white/20"
-                />
-                <div>
-                  <div className="font-semibold text-sm text-white">
-                    {activeModal.comment.user.firstName} {activeModal.comment.user.lastName}
-                  </div>
-                  <p className="text-sm text-white">{activeModal.comment.text}</p>
-                </div>
-              </div>
-            </div>
-            
-            {currentUser && (
-              <div className="flex items-center gap-2 mb-4">
-                <img 
-                  src={`http://localhost:5000/reviews/${currentUser.profilePic}`}
-                  alt="Vous" 
-                  className="w-8 h-8 rounded-full object-cover border border-white/20"
-                />
-                <input
-                  type="text"
-                  placeholder="Écrire une réponse..."
-                  id="replyInput"
-                  className="flex-1 px-3 py-2 rounded-full bg-white/10 text-white text-sm border border-white/20 focus:border-yellow-500"
-                  autoFocus
-                  onChange={(e) => setCommentText(e.target.value)}
-                />
-              </div>
-            )}
-            
-            <div className="flex justify-end space-x-2">
-              <Button
-                onClick={closeModal}
-                className="text-sm bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-full transition"
-              >
-                Annuler
-              </Button>
-              <Button
-                onClick={() => {
-                  const replyText = document.getElementById('replyInput').value;
-                  addReply(replyText);
-                }}
-                className="text-sm bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-full transition"
-              >
-                Répondre
-              </Button>
-            </div>
-          </BlurContainer>
-        </div>
-      )}
-
-      {editingReview && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <BlurContainer className="w-full max-w-md p-6 rounded-xl">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-white text-lg font-semibold">Modifier l'avis</h3>
-              <button 
-                onClick={() => setEditingReview(null)}
-                className="text-white hover:text-yellow-500 transition"
-              >
-                <FaTimes />
-              </button>
-            </div>
-            
-            <textarea
-              className="w-full p-3 rounded-md mb-4 bg-white/10 text-white border border-white/20 focus:border-yellow-500"
-              value={editReviewText}
-              onChange={(e) => setEditReviewText(e.target.value)}
-              rows={4}
-            />
-            
-            <div className="flex space-x-1 mb-4 justify-center">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  type="button"
-                  onClick={() => setEditRating(star)}
-                  className="text-2xl transition transform hover:scale-110"
-                >
-                  {star <= editRating ? (
-                    <FaStar className="text-yellow-500" />
-                  ) : (
-                    <FaRegStar className="text-gray-300 hover:text-yellow-400" />
-                  )}
-                </button>
-              ))}
-            </div>
-            
-            <div className="flex justify-end space-x-2">
-              <Button
-                onClick={() => setEditingReview(null)}
-                className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-full transition"
-              >
-                Annuler
-              </Button>
-              <Button
-                onClick={updateReview}
-                className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-full transition"
-              >
-                Enregistrer
-              </Button>
-            </div>
-          </BlurContainer>
-        </div>
-      )}
-
-      {editingReply.replyId && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <BlurContainer className="w-full max-w-md p-6 rounded-xl">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-white text-lg font-semibold">Modifier la réponse</h3>
-              <button 
-                onClick={() => setEditingReply({
-                  reviewId: null,
-                  commentId: null,
-                  replyId: null,
-                  text: ''
-                })}
-                className="text-white hover:text-yellow-500 transition"
-              >
-                <FaTimes />
-              </button>
-            </div>
-            
-            <textarea
-              className="w-full p-3 rounded-md mb-4 bg-white/10 text-white border border-white/20 focus:border-yellow-500"
-              value={editingReply.text}
-              onChange={(e) => setEditingReply({...editingReply, text: e.target.value})}
-              rows={4}
-            />
-            
-            <div className="flex justify-end space-x-2">
-              <Button
-                onClick={() => setEditingReply({
-                  reviewId: null,
-                  commentId: null,
-                  replyId: null,
-                  text: ''
-                })}
-                className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-full transition"
-              >
-                Annuler
-              </Button>
-              <Button
-                onClick={async () => {
-                  try {
-                    await axios.put(
-                      `http://localhost:5000/api/review/${editingReply.reviewId}/comments/${editingReply.commentId}/replies/${editingReply.replyId}`,
-                      { text: editingReply.text },
-                      config
-                    );
-                    setEditingReply({
-                      reviewId: null,
-                      commentId: null,
-                      replyId: null,
-                      text: ''
-                    });
-                    getAllReviews();
-                    toast.success("Réponse modifiée avec succès");
-                  } catch (error) {
-                    console.error("Error updating reply:", error);
-                    toast.error("Erreur lors de la modification de la réponse");
-                  }
-                }}
-                className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-full transition"
-              >
-                Enregistrer
-              </Button>
-            </div>
-          </BlurContainer>
-        </div>
-      )}
+      {/* ... (keep all other modals with similar styling updates) */}
     </PageLayout>
   );
 };

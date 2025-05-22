@@ -116,9 +116,9 @@ const NavbarV2 = () => {
 
   // Grouped nav links
   const mainNavLinks = [
-    { path: "/", label: "Accueil" },
+    { path: "/landingpage", label: "Accueil" },
     { path: "/kits-repas", label: "Kits Repas" },
-    { path: "/menuPage", label: "Menu" },
+    { path: "/dishes", label: "Plats" },
     { path: "/cartPage", label: "Panier" },
     { path: "/eventCustomization", label: " Personnalisation event" },
   ];
@@ -128,10 +128,12 @@ const NavbarV2 = () => {
     { path: "/SmartRecommendationsPage", label: "Recommandations IA" },
     { path: "/PersonalRecommendationsPage", label: "Ton Recommandation" },
     { path: "/GlobalRecommendations", label: "Populaires" },
+        { path: "/mealrecom", label: "diet premium" },
   ];
   
   const aboutLinks = [
     { path: "/reviews", label: "Avis" },
+    { path: "/Ajouterdish", label: "Ajoute un plat" },
     { path: "/create-kits", label: "Créer Kit" },
     { path: "/contact", label: "Contact" },
     { path: "/healthyme", label: "healthy me" },

@@ -4,6 +4,9 @@ import { motion,AnimatePresence  } from "framer-motion";
 import Button from "../components/button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useNavigate } from "react-router-dom";
+import { Dialog } from '@headlessui/react';
+import { useCart } from '../context/CartContext';
+import toast from 'react-hot-toast';
 import { 
   PlayCircleIcon, 
   SparklesIcon, 
@@ -12,6 +15,7 @@ import {
   PlusIcon 
 } from '@heroicons/react/24/outline';
 import axios from "axios";
+import Chatbot from '../components/Chatbot1';
 
 import {
   faBook,
@@ -30,7 +34,10 @@ const LandingPage = () => {
   const [direction, setDirection] = useState(1);
   const mapContainerRef = useRef(null);
   const navigate = useNavigate();
-
+  const { addToCart } = useCart();
+  const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
+  const [pendingItem, setPendingItem] = useState(null);
+  const [pendingServings, setPendingServings] = useState(1);
   useEffect(() => {
     axios.get("http://localhost:5000/api/mealkits")
       .then((res) => {
@@ -77,6 +84,52 @@ const LandingPage = () => {
       image: "Healthy.jpg"
     },
   ];
+  // Configuration des notifications
+const notify = {
+  success: (message) => toast.success(message, {
+    icon: '👨‍🍳',
+    style: {
+      background: '#2EC4B6',
+      color: '#fff',
+    },
+  }),
+  error: (message) => toast.error(message, {
+    icon: '⚠️',
+    style: {
+      background: '#FF6B6B',
+      color: '#fff',
+    },
+  }),
+  loading: (message) => toast.loading(message, {
+    style: {
+      background: '#292F36',
+      color: '#fff',
+    },
+  }),
+  promise: (promise, messages) => toast.promise(promise, messages),
+};
+
+const handleAddToCartWithConfirmation = (item) => {
+  setPendingItem(item);
+  setIsConfirmationOpen(true);
+};
+
+const handleConfirmAddToCart = () => {
+  if (pendingItem) {
+    notify.promise(
+      new Promise((resolve) => {
+        addToCart(pendingItem, pendingServings);
+        setTimeout(() => resolve(), 1000);
+      }),
+      {
+        loading: 'Ajout au panier...',
+        success: `${pendingServings} portion(s) de ${pendingItem.name} ajoutée(s) au panier`,
+        error: 'Erreur lors de l\'ajout au panier',
+      }
+    );
+  }
+  setIsConfirmationOpen(false);
+};
   return (
     <PageLayout>
        <div id="home" className="flex flex-col space-y-10">
@@ -130,13 +183,14 @@ const LandingPage = () => {
           <span className="relative z-10">Create Your Menu Kit</span>
           <span className="absolute inset-0 bg-[#FF6347] opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full"></span>
         </Button>
-        <Button
-          onClick={() => navigate("/demo")}
-          className="px-6 sm:px-8 py-3 sm:py-3.5 bg-transparent hover:bg-white/10 text-white font-medium rounded-full border border-white/20 hover:border-[#FA8072]/50 transition-all duration-300 flex items-center justify-center gap-2"
-        >
-          <PlayCircleIcon className="w-5 h-5 text-[#FA8072]" />
-          <span>View Live Demo</span>
-        </Button>
+<Button
+  onClick={() => window.open("https://www.youtube.com/watch?v=mhDJNfV7hjk", "_blank")}
+  className="px-6 sm:px-8 py-3 sm:py-3.5 bg-transparent hover:bg-white/10 text-white font-medium rounded-full border border-white/20 hover:border-[#FA8072]/50 transition-all duration-300 flex items-center justify-center gap-2"
+>
+  <PlayCircleIcon className="w-5 h-5 text-[#FA8072]" />
+  <span>View Live Demo</span>
+</Button>
+
       </motion.div>
     </div>
 
@@ -289,11 +343,12 @@ const LandingPage = () => {
           <div className="flex justify-between items-center mt-auto">
             <span className="text-lg font-bold text-[#FA8072]">{item.price}</span>
             <button 
-              className="bg-[#FA8072] hover:bg-[#e57366] text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-md hover:shadow-[#FA8072]/40 flex items-center gap-2"
-            >
-              <PlusIcon className="w-4 h-4" />
-              Add to Cart
-            </button>
+  className="bg-[#FA8072] hover:bg-[#e57366] text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-md hover:shadow-[#FA8072]/40 flex items-center gap-2"
+  onClick={() => handleAddToCartWithConfirmation(item)}
+>
+  <PlusIcon className="w-4 h-4" />
+  Add to Cart
+</button>
           </div>
         </div>
       </motion.div>
@@ -608,6 +663,64 @@ const LandingPage = () => {
   </div>
 </div>
             </div>
+            {/* Confirmation Dialog */}
+<Dialog
+  open={isConfirmationOpen}
+  onClose={() => setIsConfirmationOpen(false)}
+  className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto"
+>
+  <div className="fixed inset-0 bg-black/30" aria-hidden="true" />
+  
+  <div className="relative bg-white rounded-lg max-w-md mx-auto p-6 z-50" style={{ backgroundColor: '#292F36', color: 'white' }}>
+    <Dialog.Title className="text-lg font-bold mb-4">
+      Confirmer l'ajout au panier
+    </Dialog.Title>
+    
+    <Dialog.Description className="mb-4">
+      Êtes-vous sûr de vouloir ajouter "{pendingItem?.name}" à votre panier ?
+    </Dialog.Description>
+    
+    <div className="mb-4">
+      <label className="block font-medium mb-2">Nombre de portions</label>
+      <div className="flex flex-wrap gap-2">
+        {[1, 2, 3, 4,5].map((num) => (
+          <button
+            key={num}
+            onClick={() => setPendingServings(num)}
+            className={`px-4 py-2 rounded-lg transition-all font-medium ${
+              pendingServings === num ? 'text-white shadow-md' : 'hover:bg-white/10'
+            }`}
+            style={{
+              backgroundColor: pendingServings === num ? '#FA8072' : 'transparent',
+              border: `1px solid #FA8072`,
+              color: pendingServings === num ? 'white' : 'white'
+            }}
+          >
+            {num}
+          </button>
+        ))}
+      </div>
+    </div>
+    <div className="flex justify-end space-x-3">
+      <button
+        onClick={() => setIsConfirmationOpen(false)}
+        className="px-4 py-2 rounded-lg border border-gray-300"
+        style={{ color: 'white', borderColor: '#FA8072' }}
+      >
+        Annuler
+      </button>
+      <button
+        onClick={handleConfirmAddToCart}
+        className="px-4 py-2 rounded-lg text-white"
+        style={{ backgroundColor: '#FA8072' }}
+      >
+        Confirmer
+      </button>
+    </div>
+  </div>
+</Dialog>
+<Chatbot />
+
     </PageLayout>
   );
 };

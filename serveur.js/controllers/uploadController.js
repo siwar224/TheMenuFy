@@ -57,18 +57,18 @@ const uploadImage = async (req, res) => {
 
 const uploadMealKitImages = async (req, res) => {
   try {
-    const files = req.files; // Utilisation de files au lieu de file pour gérer plusieurs images
-    const { mealKitId } = req.body; // Assurez-vous de recevoir l'ID du mealKit dans le corps de la requête
+    const { mealKitId } = req.body;
+    const images = req.files?.images || []; // Images générales
+    const stepImages = req.files?.stepImages || {}; // Images des étapes groupées par étape
 
-    if (!files || files.length === 0) {
+    if (images.length === 0 && Object.keys(stepImages).length === 0) {
       return res.status(400).json({ error: "No files uploaded" });
     }
 
-    // Fonction d'upload vers Cloudinary pour chaque image
-    const uploadImageToCloudinary = (fileBuffer) => {
+    const uploadImageToCloudinary = (fileBuffer, folder = "MealEase/mealKits") => {
       return new Promise((resolve, reject) => {
         const stream = cloudinary.uploader.upload_stream(
-          { folder: "MealEase/mealKits" }, // Dossier spécifique pour les meal kits
+          { folder },
           (error, result) => {
             if (result) resolve(result.secure_url);
             else reject(error);
@@ -78,29 +78,60 @@ const uploadMealKitImages = async (req, res) => {
       });
     };
 
-    // Pour chaque fichier téléchargé, envoyer à Cloudinary
-    const imageUrls = [];
-    for (let file of files) {
-      const url = await uploadImageToCloudinary(file.buffer);
-      imageUrls.push(url);
+    // Upload des images générales
+    const generalImageUrls = [];
+    for (const file of images) {
+      const url = await uploadImageToCloudinary(file.buffer, "MealEase/mealKits");
+      generalImageUrls.push(url);
     }
 
-    // Trouver le MealKit et ajouter les URLs des images
-    const mealKit = await MealKit.findByIdAndUpdate(
-      mealKitId,
-      { $push: { images: { $each: imageUrls } } }, // Ajoute les nouvelles images à l'array "images"
-      { new: true }
-    );
+    // Récupérer le mealKit existant
+    const mealKit = await MealKit.findById(mealKitId);
+    if (!mealKit) {
+      return res.status(404).json({ error: "MealKit not found" });
+    }
 
-    // Répondre avec le MealKit mis à jour
+    // Ajouter les images générales
+    if (generalImageUrls.length > 0) {
+      mealKit.images.push(...generalImageUrls);
+    }
+
+    // Upload et assignation des images pour chaque étape
+    for (const [index, files] of Object.entries(stepImages)) {
+      const stepIndex = parseInt(index, 10);
+      const step = mealKit.recipeSteps[stepIndex];
+
+      if (!step) continue;
+
+      const uploadedUrls = [];
+      for (const file of files) {
+        const url = await uploadImageToCloudinary(file.buffer, `MealEase/mealKits/steps/step${stepIndex + 1}`);
+        uploadedUrls.push(url);
+      }
+
+      // Vérifier la limite de 5 images par étape
+      if ((step.images?.length || 0) + uploadedUrls.length > 5) {
+        return res.status(400).json({
+          error: `Too many images for step ${stepIndex + 1}. Max 5 allowed.`,
+        });
+      }
+
+      // Ajouter les nouvelles images
+      step.images = [...(step.images || []), ...uploadedUrls];
+    }
+
+    await mealKit.save();
+
     res.status(200).json({
       message: "Images uploaded successfully",
       mealKit
     });
+
   } catch (error) {
     console.error("Upload error:", error);
     res.status(500).json({ error: error.message });
   }
 };
+
 
 module.exports = { upload, uploadImage ,uploadMealKitImages};

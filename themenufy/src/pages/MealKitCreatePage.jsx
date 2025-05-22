@@ -3,6 +3,8 @@ import axios from 'axios';
 import { motion } from 'framer-motion';
 import PageLayout from '../components/PageLayout';
 
+
+
 const MealKitCreatePage = () => {
     // Color palette
     const colors = {
@@ -130,31 +132,36 @@ const MealKitCreatePage = () => {
     };
     
     const handleIngredientChange = (e, ingredientId) => {
-        const { name, value } = e.target;
-        setSelectedIngredients(prev =>
-            prev.map(ingredient =>
-                ingredient.ingredient === ingredientId
-                    ? { ...ingredient, [name]: value }
-                    : ingredient
-            )
-        );
-    };
-
-    const handleAddIngredient = (ingredientId) => {
-        const ingredient = ingredients.find(i => i._id === ingredientId);
-        if (ingredient && !selectedIngredients.some(sel => sel.ingredient._id === ingredientId)) {
-            setSelectedIngredients(prev => [
-                ...prev,
-                { ingredient: ingredient, quantity: 1, unit: 'unit' },
-            ]);
-        }
+      const { name, value } = e.target;
+      setSelectedIngredients(prev =>
+        prev.map(ingredient =>
+          ingredient.ingredient._id === ingredientId
+            ? { ...ingredient, [name]: value }
+            : ingredient
+        )
+      );
     };
     
+
+    const handleAddIngredient = (ingredientId) => {
+      const ingredient = ingredients.find(i => i._id === ingredientId);
+      if (ingredient && !selectedIngredients.some(sel => sel.ingredient._id === ingredientId)) {
+          setSelectedIngredients(prev => [
+              ...prev,
+              { 
+                  ingredient: ingredient, 
+                  quantity: 1, 
+                  unit: ingredient.unit || 'g' // Utilise l'unité de base de l'ingrédient ou 'g' par défaut
+              },
+          ]);
+      }
+  };
+    
     const handleRemoveIngredient = (ingredientId) => {
-        setSelectedIngredients(prev =>
-            prev.filter(ingredient => ingredient.ingredient !== ingredientId)
-        );
-    };
+    setSelectedIngredients(prev =>
+        prev.filter(ingredient => ingredient.ingredient._id !== ingredientId)
+    );
+};
 
     const handleRecipeStepChange = (e, index) => {
         const { name, value } = e.target;
@@ -170,13 +177,18 @@ const MealKitCreatePage = () => {
     };
 
     const handleAddStep = () => {
-        setMealKitData(prev => ({
-            ...prev,
-            recipeSteps: [
-                ...prev.recipeSteps,
-                { description: '', tips: '', step: prev.recipeSteps.length + 1 },
-            ],
-        }));
+      setMealKitData(prev => ({
+        ...prev,
+        recipeSteps: [
+          ...prev.recipeSteps,
+          { 
+            description: '', 
+            tips: '', 
+            step: prev.recipeSteps.length + 1,
+            images: [] 
+          },
+        ],
+      }));
     };
 
     const handleRemoveStep = (index) => {
@@ -257,8 +269,81 @@ const MealKitCreatePage = () => {
             });
         }
     };
+    const completion = {
+      basic: {
+        completed: [mealKitData.name, mealKitData.description, mealKitData.images.length > 0].filter(Boolean).length,
+        total: 3,
+        weight: 25
+      },
+      ingredients: {
+        completed: selectedIngredients.length > 0 ? 1 : 0,
+        total: 1,
+        weight: 25
+      },
+      recipe: {
+        completed: mealKitData.recipeSteps.length > 0 && 
+                   mealKitData.recipeSteps.every(step => step.description) ? 1 : 0,
+        total: 1,
+        weight: 25
+      },
+      nutrition: {
+        completed: [
+          mealKitData.nutritionalInfo.calories,
+          mealKitData.nutritionalInfo.proteins,
+          mealKitData.nutritionalInfo.carbs,
+          mealKitData.nutritionalInfo.fats
+        ].filter(Boolean).length,
+        total: 4,
+        weight: 25
+      }
+    };    
+    const totalCompletion = Math.min(
+      Object.values(completion).reduce((sum, section) => {
+        return sum + (section.completed / section.total) * section.weight;
+      }, 0),
+      100
+    );
     
-
+    const handleStepImageChange = async (e, stepIndex) => {
+      const file = e.target.files[0];
+      if (!file) return;
+    
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('type', 'cover');
+    
+      try {
+        const response = await axios.post('http://localhost:5000/api/upload/image', formData, {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        });
+    
+        const updatedSteps = [...mealKitData.recipeSteps];
+        if (!updatedSteps[stepIndex].images) {
+          updatedSteps[stepIndex].images = [];
+        }
+        updatedSteps[stepIndex].images.push(response.data.url);
+    
+        setMealKitData(prev => ({
+          ...prev,
+          recipeSteps: updatedSteps
+        }));
+      } catch (error) {
+        console.error('Upload failed:', error);
+        alert('Erreur lors du téléchargement de l\'image');
+      }
+    };
+    const handleRemoveStepImage = (stepIndex, imageIndex) => {
+      const updatedSteps = [...mealKitData.recipeSteps];
+      updatedSteps[stepIndex].images = updatedSteps[stepIndex].images.filter((_, idx) => idx !== imageIndex);
+      
+      setMealKitData(prev => ({
+        ...prev,
+        recipeSteps: updatedSteps
+      }));
+    };
     
     return (
         <PageLayout>
@@ -350,6 +435,45 @@ const MealKitCreatePage = () => {
           </motion.div>
       
           <form onSubmit={handleSubmit} className="space-y-8">
+          <div className="mb-6">
+  <div className="flex justify-between text-xs text-white/60 mb-1">
+    <span>Progression</span>
+    <span>{Math.round(totalCompletion)}%</span>
+  </div>
+  <div className="w-full bg-white/10 rounded-full h-2 overflow-hidden">
+    <div 
+      className="bg-gradient-to-r from-[#FA8072] to-[#FFA07A] h-2 rounded-full transition-all duration-300 ease-out" 
+      style={{ 
+        width: `${totalCompletion}%`,
+        maxWidth: '100%'
+      }}
+    ></div>
+  </div>
+  <div className="grid grid-cols-4 gap-2 mt-2 text-xs text-white/60">
+    <span className={`text-center ${completion.basic.completed === completion.basic.total ? 'text-[#FA8072]' : ''}`}>
+      Infos {completion.basic.completed}/{completion.basic.total}
+    </span>
+    <span className={`text-center ${completion.ingredients.completed ? 'text-[#FA8072]' : ''}`}>
+      Ingrédients
+    </span>
+    <span className={`text-center ${completion.recipe.completed ? 'text-[#FA8072]' : ''}`}>
+      Recette
+    </span>
+    <span className={`text-center ${completion.nutrition.completed === completion.nutrition.total ? 'text-[#FA8072]' : ''}`}>
+      Nutrition {completion.nutrition.completed}/{completion.nutrition.total}
+    </span>
+  </div>
+</div>
+<span 
+  className={`text-center ${completion.basic.completed === completion.basic.total ? 'text-[#FA8072]' : ''}`}
+  title={completion.basic.completed < completion.basic.total ? 
+    `Manque: ${[
+      !mealKitData.name && "nom",
+      !mealKitData.description && "description", 
+      mealKitData.images.length === 0 && "image"
+    ].filter(Boolean).join(', ')}` : undefined}
+>
+</span>
             {/* Basic Information Section */}
             {activeSection === 'basic' && (
               <motion.div 
@@ -382,7 +506,8 @@ const MealKitCreatePage = () => {
 <select
   value={mealKitData.tags}
   onChange={(e) => setMealKitData({ ...mealKitData, tags: [e.target.value] })}
-  className="w-full bg-white/10 text-white p-2 rounded"
+  className="w-full bg-blue-50/30 text-white p-2 rounded border border-white/20 focus:outline-none focus:ring-1 focus:ring-blue-200
+             [&>option]:bg-gray-100 [&>option]:text-gray-800 [&>option]:hover:bg-blue-100"
 >
   <option value="">-- Choisir --</option>
   <option value="athlete">Athlète</option>
@@ -466,7 +591,7 @@ const MealKitCreatePage = () => {
                     Description
                   </label>
                   <textarea
-                    id="description"
+                    id="descriptiFon"
                     name="description"
                     value={mealKitData.description}
                     onChange={handleInputChange}
@@ -631,6 +756,7 @@ const MealKitCreatePage = () => {
                     </div>
                   </div>
                 </div>
+
               </motion.div>
             )}
       
@@ -678,28 +804,46 @@ const MealKitCreatePage = () => {
           Ingrédients disponibles
         </h3>
         <div className="space-y-2 max-h-96 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
-          {filteredIngredients.length > 0 ? (
-            filteredIngredients.map(ingredient => (
-              <motion.div 
-                key={ingredient._id} 
-                className="flex justify-between items-center p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all"
-                whileHover={{ x: 5 }}
-              >
-                <span className="text-white">{ingredient.name}</span>
-                <motion.button
-                  type="button"
-                  onClick={() => handleAddIngredient(ingredient._id)}
-                  className="p-1.5 rounded-full bg-[#FA8072]/80 hover:bg-[#FA8072] transition-all"
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
-                >
-                  <svg className="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                  </svg>
-                </motion.button>
-              </motion.div>
-            ))
+        {filteredIngredients.length > 0 ? (
+  filteredIngredients.map(ingredient => (
+    <motion.div 
+      key={ingredient._id} 
+      className="flex justify-between items-center p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all"
+      whileHover={{ x: 5 }}
+    >
+      <div className="flex items-center space-x-3">
+        {/* Image de l'ingrédient */}
+        <div className="w-8 h-8 rounded-full bg-white/10 overflow-hidden flex-shrink-0">
+          {ingredient.image ? (
+            <img 
+              src={ingredient.image} 
+              alt={ingredient.name}
+              className="w-full h-full object-cover"
+            />
           ) : (
+            <div className="w-full h-full flex items-center justify-center text-[#FA8072]/50">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+          )}
+        </div>
+        <span className="text-white">{ingredient.name}</span>
+      </div>
+      <motion.button
+        type="button"
+        onClick={() => handleAddIngredient(ingredient._id)}
+        className="p-1.5 rounded-full bg-[#FA8072]/80 hover:bg-[#FA8072] transition-all"
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
+      >
+        <svg className="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+        </svg>
+      </motion.button>
+    </motion.div>
+  ))
+ ) : (
             <div className="p-4 rounded-xl bg-white/5 border border-dashed border-white/10 text-center">
               <p className="text-white/60">Aucun ingrédient trouvé</p>
             </div>
@@ -709,93 +853,90 @@ const MealKitCreatePage = () => {
     </div>
 
     {/* Right Column */}
+<div className="space-y-4">
+  <h3 className="text-lg font-semibold text-white/90 flex items-center">
+    <svg className="w-5 h-5 mr-2 text-[#FA8072]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+    </svg>
+    Ingrédients sélectionnés
+  </h3>
+
+  {selectedIngredients.length > 0 ? (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-white/90 flex items-center">
-        <svg className="w-5 h-5 mr-2 text-[#FA8072]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-        </svg>
-        Ingrédients sélectionnés
-      </h3>
-
-      {selectedIngredients.length > 0 ? (
-        <div className="space-y-4">
-          {selectedIngredients.map((ingredient, index) => (
-            <motion.div 
-              key={index} 
-              className="p-4 rounded-xl bg-gradient-to-r from-white/5 to-white/[0.02] backdrop-blur-lg border border-white/10 hover:border-[#FA8072]/30 transition-all"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05 }}
-              style={{ boxShadow: '0 4px 20px -5px rgba(250, 128, 114, 0.1)' }}
-            >
-              <div className="flex justify-between items-center mb-3">
-                <div className="flex items-center">
-                  <div className="w-2 h-2 rounded-full bg-[#FA8072] mr-2 animate-pulse"></div>
-                  <span className="text-white font-medium text-sm">
-                    {ingredient.ingredient.name}
-                  </span>
-                </div>
-                <motion.button
-                  type="button"
-                  onClick={() => handleRemoveIngredient(ingredient.ingredient._id)}
-                  className="p-1.5 rounded-lg bg-white/5 hover:bg-[#FA8072]/20 transition-all group"
-                  whileHover={{ scale: 1.1 }}
-                >
-                  <svg className="h-4 w-4 text-[#FA8072] group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                </motion.button>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="block text-xs font-medium text-white/70 mb-1">Quantité</label>
-                  <div className="relative">
-                    <input
-                      type="number"
-                      name="quantity"
-                      value={ingredient.quantity}
-                      onChange={(e) => handleIngredientChange(e, ingredient.ingredient._id)}
-                      className="w-full p-2 pl-8 rounded-lg bg-white/5 border border-white/10 focus:border-[#FA8072] focus:ring-1 focus:ring-[#FA8072]/30 text-white placeholder-white/40 transition-all"
-                      min="0"
-                      step="0.1"
-                      placeholder="0.0"
-                    />
-                    <div className="absolute left-2.5 top-2.5 text-[#FA8072]">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
-                      </svg>
-                    </div>
+      {selectedIngredients.map((ingredient, index) => (
+        <motion.div key={index} className="p-4 rounded-xl bg-gradient-to-r from-white/5 to-white/[0.02] backdrop-blur-lg border border-white/10 hover:border-[#FA8072]/30 transition-all">
+          <div className="flex justify-between items-center mb-3">
+            <div className="flex items-center space-x-3">
+              {/* Image et nom de l'ingrédient */}
+              <div className="w-8 h-8 rounded-full bg-white/10 overflow-hidden flex-shrink-0">
+                {ingredient.ingredient.image ? (
+                  <img src={ingredient.ingredient.image} alt={ingredient.ingredient.name} className="w-full h-full object-cover"/>
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-[#FA8072]/50">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
                   </div>
-                </div>
+                )}
+              </div>
+              <span className="text-white font-medium text-sm">
+                {ingredient.ingredient.name}
+              </span>
+            </div>
+            <motion.button
+              type="button"
+              onClick={() => handleRemoveIngredient(ingredient.ingredient._id)}
+              className="p-1.5 rounded-lg bg-white/5 hover:bg-[#FA8072]/20 transition-all group"
+              whileHover={{ scale: 1.1 }}
+            >
+              <svg className="h-4 w-4 text-[#FA8072] group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+            </motion.button>
+          </div>
 
-                <div className="space-y-1">
-                  <label className="block text-xs font-medium text-white/70 mb-1">Unité</label>
-                  <select
-                    name="unit"
-                    value={ingredient.unit}
-                    onChange={(e) => handleIngredientChange(e, ingredient.ingredient._id)}
-                    className="w-full p-2 rounded-lg bg-white/5 border border-white/10 focus:border-[#FA8072] focus:ring-1 focus:ring-[#FA8072]/30 text-white placeholder-white/40 transition-all"
-                  >
-                    <option value="g">g</option>
-                    <option value="kg">kg</option>
-                    <option value="ml">ml</option>
-                    <option value="l">l</option>
-                    <option value="unit">unité</option>
-                  </select>
+          {/* Champs modifiables: quantité seulement */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-white/70 mb-1">Quantité</label>
+              <div className="relative">
+                <input
+                  type="number"
+                  name="quantity"
+                  value={ingredient.quantity}
+                  onChange={(e) => handleIngredientChange(e, ingredient.ingredient._id)}
+                  className="w-full p-2 pl-8 rounded-lg bg-white/5 border border-white/10 focus:border-[#FA8072] focus:ring-1 focus:ring-[#FA8072]/30 text-white placeholder-white/40 transition-all"
+                  min="0"
+                  step="0.1"
+                  placeholder="0.0"
+                />
+                <div className="absolute left-2.5 top-2.5 text-white/30">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m0-4h.01"/>
+                  </svg>
                 </div>
               </div>
-            </motion.div>
-          ))}
-        </div>
-      ) : (
-        <div className="p-4 rounded-xl bg-white/5 border border-dashed border-white/10 text-center">
-          <p className="text-white/60">Aucun ingrédient ajouté</p>
-        </div>
-      )}
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-white/70 mb-1">Unité</label>
+              <div className="p-2 rounded-lg bg-white/5 border border-white/10 text-white">
+                {ingredient.unit} {/* Affiche simplement l'unité sans champ de modification */}
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      ))}
     </div>
-  </motion.div>
-)}
+  ) : (
+    <div className="p-4 rounded-xl bg-white/5 border border-dashed border-white/10 text-center">
+      <p className="text-white/60">Aucun ingrédient sélectionné</p>
+    </div>
+  )}
+</div>
+
+       </motion.div>
+        )}
 
             {/* Recipe Section */}
             {activeSection === 'recipe' && (
@@ -805,6 +946,7 @@ const MealKitCreatePage = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
               >
+                
                 <div className="flex justify-between items-center mb-6">
                   <h3 className="font-medium text-white/90 flex items-center">
                     <svg className="w-5 h-5 mr-2 text-[#FA8072]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -888,6 +1030,60 @@ const MealKitCreatePage = () => {
                               placeholder="Ajoutez des conseils ou astuces..."
                             />
                           </div>
+                          {/* Dans la section Recipe Steps, à l'intérieur du map des steps */}
+<div className="mt-4">
+  <label className="block text-sm text-white/70 mb-2 flex items-center">
+    <svg className="w-4 h-4 mr-2 text-[#FA8072]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+    </svg>
+    Images pour cette étape (max 5)
+  </label>
+  
+  {/* Upload d'image pour l'étape */}
+  <div className="relative mt-2 mb-4">
+    <label className="flex flex-col items-center justify-center p-4 rounded-xl border-2 border-dashed border-white/30 hover:border-[#FA8072]/50 bg-white/5 cursor-pointer transition-all">
+      <svg className="w-8 h-8 text-[#FA8072]/60 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+      </svg>
+      <span className="text-sm text-white/60">Ajouter une image</span>
+      <input 
+        type="file" 
+        accept="image/*" 
+        onChange={(e) => handleStepImageChange(e, index)} 
+        className="hidden" 
+        disabled={step.images && step.images.length >= 5}
+      />
+    </label>
+  </div>
+  
+  {/* Affichage des images de l'étape */}
+  {step.images && step.images.length > 0 && (
+    <div className="flex flex-wrap gap-3 mt-2">
+      {step.images.map((image, imgIndex) => (
+        <motion.div 
+          key={imgIndex} 
+          className="relative group"
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: imgIndex * 0.1 }}
+        >
+          <img
+            src={image}
+            alt={`Étape ${index + 1} image ${imgIndex + 1}`}
+            className="w-16 h-16 object-cover rounded-lg border border-white/20 group-hover:border-[#FA8072]/50 transition-all"
+          />
+          <motion.button 
+            className="absolute -top-2 -right-2 bg-[#FA8072] text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all shadow-lg"
+            whileHover={{ scale: 1.1 }}
+            onClick={() => handleRemoveStepImage(index, imgIndex)}
+          >
+            ×
+          </motion.button>
+        </motion.div>
+      ))}
+    </div>
+  )}
+</div>
                         </div>
                       </motion.div>
                     ))}

@@ -31,7 +31,7 @@ const CommentSchema = new mongoose.Schema({
   }
 });
 
-const ReviewSchema1 = new mongoose.Schema({
+const ReviewSchema = new mongoose.Schema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
@@ -65,4 +65,4 @@ const ReviewSchema1 = new mongoose.Schema({
   },
 });
 
-module.exports = mongoose.model('Review1', ReviewSchema1);
+module.exports = mongoose.model('Review1', ReviewSchema);

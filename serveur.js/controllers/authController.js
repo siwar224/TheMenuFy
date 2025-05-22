@@ -231,4 +231,3 @@ verify2FA = async (req, res) => {
 
 
 module.exports = { googleAuth, facebookAuth,requestPasswordReset, resetPassword ,setup2FA,verify2FA};
-
